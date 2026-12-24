@@ -60,7 +60,7 @@ Curvas: salida (`ease-out`) para lo que responde o entra, entrada (`ease-in`) pa
 
 | Producto | El movimiento sirve para | Vigila |
 |---|---|---|
-| Panel, SaaS, herramienta interna | Mantener la orientación al cambiar datos, ordenar o filtrar | Se usa cien veces al día: cada 100 ms cuentan. Nada en acciones de teclado |
+| Panel, SaaS, herramienta interna | Mantener la orientación al cambiar datos, ordenar o filtrar | Se usa cien veces al día: cada 100 ms cuentan. Sin entrada al cargar, sin contadores que suben y sin latidos: solo se mueve lo que ha cambiado, y solo esa celda o fila. Nada en acciones de teclado |
 | Comercio | Enseñar el producto, confirmar que algo ha entrado en la cesta | No retrasar precio ni botón de compra |
 | Portfolio, estudio, campaña | Carácter y ritmo | Que el trabajo expuesto se vea antes que el efecto |
 | Editorial, documentación | Casi nada: situar en el texto, ampliar figuras | Mover texto mientras se lee |
