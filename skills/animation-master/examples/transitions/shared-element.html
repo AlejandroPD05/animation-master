@@ -33,7 +33,7 @@
   .page p { max-width: 46ch; margin-top: 1rem; } .back { display: inline-block; margin-bottom: 1.5rem; color: inherit; }
   @media (max-width: 700px) { .page { grid-template-columns: 1fr; align-items: start; } .page .seed { width: 62vw; } }
 
-  ::view-transition { pointer-events: none; }                       /* no se tragan clics de lo que no viaja */
+  ::view-transition { pointer-events: none; }                       /* basta en Firefox; en Chromium la raíz capturada sigue tapando los clics hasta que acaba */
   ::view-transition-group(*) { animation-duration: 420ms; animation-timing-function: cubic-bezier(0.3, 0, 0.1, 1); }
   ::view-transition-old(root) { animation: 120ms ease-in both fade-out; }
   ::view-transition-new(root) { animation: 260ms ease-out 100ms both fade-in; }

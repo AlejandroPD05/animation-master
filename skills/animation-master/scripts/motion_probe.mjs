@@ -130,8 +130,8 @@ function readAnimations() {
   return { list, gsap: gs, gsapVisible: !!g, scrollTriggers: st, canvas: document.querySelectorAll('canvas').length, video: [...document.querySelectorAll('video')].filter((v) => v.autoplay && !v.controls).length };
 }
 function endState() {
-  // Un cajón, menú o tooltip cerrado no es contenido perdido: capa fuera del flujo con visibility: hidden.
-  const closedLayer = (n) => { for (let p = n; p && p.nodeType === 1; p = p.parentElement) { const c = getComputedStyle(p); if (c.visibility === 'hidden' && /fixed|absolute/.test(c.position)) return true; } return false; };
+  // Un cajón, menú, tooltip o acordeón cerrado no es contenido perdido: capa fuera del flujo, o caja plegada a cero, con visibility: hidden.
+  const closedLayer = (n) => { for (let p = n; p && p.nodeType === 1; p = p.parentElement) { const c = getComputedStyle(p); if (c.visibility === 'hidden' && (/fixed|absolute/.test(c.position) || p.getBoundingClientRect().height < 2)) return true; } return false; };
   const L = window.__motion.label, hidden = [], out = [];
   const inert = (n) => n.closest('[hidden],[inert],[aria-hidden="true"],dialog:not([open]),[popover]:not(:popover-open),details:not([open]) > :not(summary),template,noscript,script,style,.sr-only,.visually-hidden');
   for (const n of document.querySelectorAll('body *')) {

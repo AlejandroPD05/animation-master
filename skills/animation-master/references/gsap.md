@@ -126,7 +126,7 @@ SplitText.create('h1', {
 | Al revés, primero con `refreshPriority: -1` | 1920 (mal) |
 | Al revés, con `ScrollTrigger.sort()` antes de `refresh()` | 2420 |
 
-La skill oficial de GSAP lo documenta al contrario ("menor primero"); la web y el código dicen "mayor primero", y la medición lo confirma. En cuanto un trigger declara prioridad, se ordenan todos.
+La skill oficial de GSAP (`greensock/gsap-skills`) lo documenta al contrario ("menor primero"); la web y el código dicen "mayor primero", y la medición lo confirma. En cuanto un trigger declara prioridad, se ordenan todos.
 
 **Medidas que cambian.** `start` y `end` como función se recalculan en cada refresh; los **valores del tween** como función necesitan además `invalidateOnRefresh: true`. Medido al pasar de 1200 a 600 px: sin él conservó el recorrido antiguo. Tras cambiar el DOM en un clic, llama a `ScrollTrigger.refresh(true)`, que espera al fotograma. Un `refresh()` durante el scroll se aplaza hasta que este termina.
 
@@ -164,7 +164,7 @@ lenis.on('scroll', ScrollTrigger.update);
 ```
 
 - Es la sincronización que recomiendan sus autores a diciembre de 2026 (1.3.32). La alternativa es `autoRaf: false` con `gsap.ticker.add((t) => lenis.raf(t * 1000))`. Una u otra, nunca ambas.
-- No añadas `gsap.ticker.lagSmoothing(0)`: hace que todas las demás animaciones salten tras un fotograma largo. Muchas recetas, incluida la skill `gsap` local, lo siguen poniendo.
+- No añadas `gsap.ticker.lagSmoothing(0)`: hace que todas las demás animaciones salten tras un fotograma largo. Muchas recetas, y alguna skill de GSAP, lo siguen poniendo.
 - Respeta movimiento reducido por defecto. Vienen apagados `anchors`, `allowNestedScroll`, `autoToggle` y `stopInertiaOnNavigate`: actívalos si hay anclas, paneles con scroll propio, modales o navegación de cliente.
 - No funciona con scroll-snap de CSS (usa `lenis/snap`) ni con `normalizeScroll`. Limpieza: `lenis.destroy()` y retirar del ticker la misma referencia de función.
 - Criterio propio: en herramientas, formularios y documentación larga, el scroll nativo suele ser mejor. Si la persona lo pide por defecto, se pone.

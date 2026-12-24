@@ -61,7 +61,7 @@ mm.add({ walkable: '(min-width: 900px) and (hover: hover)', small: '(max-width: 
   const { walkable, calm } = ctx.conditions;
   if (calm) return;                                                 // la galería vertical ya es una buena versión
   // onSplit devuelve la animación: SplitText la revierte y la rehace si cambian las fuentes o el ancho.
-  const split = SplitText.create('#title', { type: 'lines', linesClass: 'line', mask: 'lines', autoSplit: true, onSplit: (s) => gsap.from(s.lines, { yPercent: 105, duration: 1, ease: 'expo.out', stagger: 0.09 }) });
+  const split = SplitText.create('#title', { type: 'lines', linesClass: 'line', mask: 'lines', autoSplit: true, onSplit: (s) => gsap.from(s.lines, { yPercent: 120, duration: 1, ease: 'expo.out', stagger: 0.09 }) });
   root.classList.add(walkable ? 'is-walk' : 'is-swipe');
   const undo = () => { root.classList.remove('is-walk', 'is-swipe'); split.revert(); };
   if (!walkable) return undo;

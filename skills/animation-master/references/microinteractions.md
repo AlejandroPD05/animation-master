@@ -154,7 +154,7 @@ function removeItem(li) {
 }
 ```
 
-Dos borrados separados por 60 ms no produjeron saltos en `track`. La cascada de entrada se limita: 30-50 ms entre elementos y un tope total de unos 300 ms; el elemento 40 no puede esperar dos segundos. No la repitas al filtrar u ordenar. En React, [Pass.tsx](../examples/react/src/Pass.tsx) resuelve salida y reordenación con Motion.
+Con dos borrados separados por 60 ms, `track` no vio saltos en siete de ocho pasadas; en la otra, el aviso coincidió con dos muestras a 3 ms, un fotograma retrasado. La cascada de entrada se limita: 30-50 ms entre elementos y un tope total de unos 300 ms; el elemento 40 no puede esperar dos segundos. No la repitas al filtrar u ordenar. En React, [Pass.tsx](../examples/react/src/Pass.tsx) resuelve salida y reordenación con Motion.
 
 ## Arrastre
 
