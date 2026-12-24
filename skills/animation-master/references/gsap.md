@@ -158,16 +158,10 @@ Flip.from(state, { duration: 0.45, ease: 'power2.inOut', absolute: true, scale: 
 
 ## Lenis
 
-```js
-const lenis = new Lenis({ autoRaf: true });       // y el CSS: lenis/dist/lenis.css
-lenis.on('scroll', ScrollTrigger.update);
-```
+Configuración, opciones y cuándo no usarlo: [scroll-and-transitions](scroll-and-transitions.md#lenis-y-smooth-scroll). Lo que afecta a GSAP:
 
-- Es la sincronización que recomiendan sus autores a diciembre de 2026 (1.3.32). La alternativa es `autoRaf: false` con `gsap.ticker.add((t) => lenis.raf(t * 1000))`. Una u otra, nunca ambas.
-- No añadas `gsap.ticker.lagSmoothing(0)`: hace que todas las demás animaciones salten tras un fotograma largo. Muchas recetas, y alguna skill de GSAP, lo siguen poniendo.
-- Respeta movimiento reducido por defecto. Vienen apagados `anchors`, `allowNestedScroll`, `autoToggle` y `stopInertiaOnNavigate`: actívalos si hay anclas, paneles con scroll propio, modales o navegación de cliente.
-- No funciona con scroll-snap de CSS (usa `lenis/snap`) ni con `normalizeScroll`. Limpieza: `lenis.destroy()` y retirar del ticker la misma referencia de función.
-- Criterio propio: en herramientas, formularios y documentación larga, el scroll nativo suele ser mejor. Si la persona lo pide por defecto, se pone.
+- `lenis.on('scroll', ScrollTrigger.update)`, y un solo motor: `autoRaf: true` o `gsap.ticker`, nunca los dos.
+- No añadas `gsap.ticker.lagSmoothing(0)`: hace que las demás animaciones salten tras un fotograma largo. Muchas recetas lo siguen poniendo.
 
 ## Trampas
 
@@ -184,8 +178,6 @@ lenis.on('scroll', ScrollTrigger.update);
 | Pin despegado | Ancestro con `transform` | Mover el `transform` a otro nodo |
 
 ## Cómo comprobarlo
-
-Desde la carpeta de la skill:
 
 ```bash
 node scripts/motion_probe.mjs qa pagina.html                       # consola, contenido oculto, CLS, reduced

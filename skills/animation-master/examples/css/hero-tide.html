@@ -43,7 +43,7 @@
     /* 2. El titular emerge, de la línea más cercana al agua hacia arriba. Entra antes de que acabe el trazo. */
     .line > span { animation: emerge 900ms var(--rise) both; animation-delay: calc(var(--beat) * (3 + var(--from-water))); }
     @keyframes emerge { from { transform: translateY(112%); } }
-    /* 3. La boya cae en la hora actual: único acento de color, único rebote. */
+    /* 3. La boya cae en la pleamar: único acento de color, único rebote. */
     .water .buoy { transform-box: fill-box; transform-origin: center; animation: buoy 620ms cubic-bezier(0.34, 1.56, 0.64, 1) both; animation-delay: calc(var(--beat) * 7); }
     @keyframes buoy { from { transform: translateY(-46px) scale(0.2); opacity: 0; } }
     /* 4. Los datos llegan juntos: son un bloque, no una lista que haya que presentar uno a uno. */
@@ -66,8 +66,8 @@
       <span class="line" style="--from-water: 0"><span>te lleve</span></span>
     </h1>
     <svg class="water" viewBox="0 0 1200 100" preserveAspectRatio="none" role="img" aria-label="Curva de marea: pleamar a las 14:20">
-      <path d="M0 62 C 120 62 160 20 300 20 S 480 84 620 84 S 800 14 940 14 S 1100 62 1200 62"/>
-      <path class="buoy" d="M940 14h.001"/>
+      <path d="M0 32 C 30 20 60 14 92 14 C 214 14 282 84 404 84 S 595 14 717 14 S 907 84 1029 84 C 1100 84 1150 62 1200 44"/>
+      <path class="buoy" d="M717 14h.001"/>
     </svg>
     <dl class="facts" id="hoy">
       <div><dt>Pleamar</dt><dd>14:20, 4,1 m</dd></div>

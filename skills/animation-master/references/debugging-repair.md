@@ -33,7 +33,7 @@ Ejemplo completo con seis fallos y sus mediciones: [diagnosis](../examples/repai
 | Cuándo | Causa probable | Arreglo |
 |---|---|---|
 | Un instante visible antes de entrar | El estado oculto llega tarde, con JS diferido | Clase en `<html>` con script en línea, o `@starting-style` |
-| Al pasar el ratón por el borde | El elemento se aparta de debajo del cursor | Escucha en un contenedor quieto y mueve un hijo |
+| Al pasar el ratón por el borde | El elemento se aparta de debajo del cursor. Prueba: `track --do "hover:SEL@x,y"` a 2 o 3 px del borde; la `y` oscila en el CSV | Escucha en un contenedor quieto y mueve un hijo |
 | En una transición de página | Nombre de `view-transition` repetido, o contenido que aún carga | Un nombre por elemento visible; espera a los datos |
 | En React, al montar | Efecto tras pintar | `useLayoutEffect` o `useGSAP` |
 
@@ -42,7 +42,7 @@ Ejemplo completo con seis fallos y sus mediciones: [diagnosis](../examples/repai
 | Señal | Causa probable | Arreglo |
 |---|---|---|
 | De `display: none` a visible sin transición | No hay valor de partida | `@starting-style`, o forzar un estilo calculado entre los dos |
-| La clase se pone y se quita en el mismo turno | El navegador agrupa los cambios | Otro fotograma, o WAAPI |
+| La clase se pone y se quita en el mismo turno | El navegador agrupa los cambios | Lee `getComputedStyle(el).opacity` (o la propiedad que animes) entre los dos cambios, encadena dos `requestAnimationFrame` (uno solo no basta) o usa WAAPI |
 | `animation-timeline` no hace nada | El atajo `animation` va después y lo reinicia | `animation-timeline` siempre al final |
 | `view()` no avanza | Un ancestro con `overflow: hidden` es ahora el contenedor | `overflow: clip` |
 | Un reveal no aparece en móvil | `threshold` mayor de lo que cabe en pantalla | Umbral 0 y `rootMargin` |
@@ -54,7 +54,7 @@ Ejemplo completo con seis fallos y sus mediciones: [diagnosis](../examples/repai
 | Señal | Causa probable | Arreglo |
 |---|---|---|
 | Se cierra sola tras reabrir | Temporizador de cierre que sobrevivió | Estado en la clase, o cancelar al reabrir |
-| Espera para siempre | `transitionend` que no llega: movimiento reducido, pestaña oculta, valor sin cambio | No dependas del evento; `Promise.allSettled(el.getAnimations().map((a) => a.finished))` |
+| Espera para siempre | `transitionend` que no llega: movimiento reducido, pestaña oculta, valor sin cambio | No dependas del evento: `Promise.race([Promise.allSettled(el.getAnimations().map((a) => a.finished)), new Promise((r) => setTimeout(r, 600))])`, con un tope algo mayor que la duración |
 | Invisible y bloquea clics | Opacidad 0 sin `visibility` ni `inert` | Oculta de verdad al terminar |
 | El hover ya no responde | Un estilo en línea ganó a la hoja | Un escritor por propiedad |
 | Vacía al volver atrás | La página vuelve de bfcache en su estado de salida | Restablece en `pageshow` con `event.persisted` |
@@ -67,7 +67,7 @@ Empieza por [performance](performance.md). Atajo: `inventory` muestra si anima l
 
 | Señal | Causa probable | Arreglo |
 |---|---|---|
-| Se anima el doble en la segunda visita | Quedó viva la instancia anterior | Limpieza al desmontar; comprueba con `leak --do "goto:/b;goto:/a"` |
+| Se anima el doble en la segunda visita | Quedó viva la instancia anterior | Limpieza al desmontar; comprueba con `leak --do "click:a[href='/b'];wait:400;click:a[href='/a'];wait:400"`. No uses `goto:`: recarga la página y borra la fuga |
 | Los disparos de scroll están desplazados | Se calcularon con la altura anterior | `ScrollTrigger.refresh()` tras el contenido, y crear en orden de página |
 | Todo ocurre dos veces solo en desarrollo | StrictMode monta dos veces y deja ver que falta limpieza | Arregla la limpieza; no quites StrictMode |
 

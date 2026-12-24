@@ -49,14 +49,14 @@ export function observePixelSize(canvas, onSize, maxDpr = 2) {
 ```js
 export function createLoop({ update, render, root, step = 1 / 120, maxDelta = 0.1 }) {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
-  let raf = 0, last = 0, acc = 0, visible = false;
+  let raf = 0, once = 0, last = 0, acc = 0, visible = false;
   const frame = (now) => {
+    raf = requestAnimationFrame(frame);   // primero: así stop() también vale desde dentro
     acc += Math.min(maxDelta, last ? (now - last) / 1000 : 0); last = now;
     while (acc >= step) { update(step); acc -= step; }
     render(acc / step);   // mezcla el estado anterior y el actual con esta fracción
-    raf = requestAnimationFrame(frame);
   };
-  const invalidate = () => { if (!raf) requestAnimationFrame(() => { if (!raf) render(1); }); };
+  const invalidate = () => { if (!raf && !once) once = requestAnimationFrame(() => { once = 0; if (!raf) render(1); }); };
   const sync = () => {
     const go = visible && !document.hidden && !reduce.matches;
     if (go && !raf) { last = 0; raf = requestAnimationFrame(frame); }
@@ -65,7 +65,7 @@ export function createLoop({ update, render, root, step = 1 / 120, maxDelta = 0.
   const io = new IntersectionObserver((es) => { visible = es.at(-1).isIntersecting; sync(); });
   io.observe(root); document.addEventListener('visibilitychange', sync); reduce.addEventListener('change', sync);
   const stop = () => {
-    io.disconnect(); cancelAnimationFrame(raf); raf = 0;
+    io.disconnect(); cancelAnimationFrame(raf); cancelAnimationFrame(once); raf = once = 0;
     document.removeEventListener('visibilitychange', sync); reduce.removeEventListener('change', sync);
   };
   return { invalidate, stop };   // llama a invalidate() también desde onSize

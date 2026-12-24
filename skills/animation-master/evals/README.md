@@ -11,7 +11,7 @@ Escribir un caso no es superarlo. Cada caso tiene uno de estos estados, y se ano
 
 ## Ejecutar un caso
 
-1. Copia el `fixture` a una carpeta temporal. No trabajes nunca sobre el original.
+1. Copia el `fixture` a una carpeta temporal con un nombre neutro (`web-1`): el original delata el defecto. No trabajes nunca sobre el original.
 2. Instala una copia de la skill **sin `evals/`**: aquí están las respuestas.
 3. Abre un agente sin contexto previo, dale solo el campo `prompt` y la carpeta, y deja que termine.
 4. Repite sin la skill, con el mismo modelo. Sin esa comparación no se sabe si la skill aporta algo.

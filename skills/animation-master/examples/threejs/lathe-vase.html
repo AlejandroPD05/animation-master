@@ -57,13 +57,12 @@ try {
   studio.background = new T.Color(0.32, 0.3, 0.28); panel(-6, 5, 4, 5, 7, 9); panel(7, 2, 1, 2, 8, 3.5);
   const pmrem = new T.PMREMGenerator(renderer), env = pmrem.fromScene(studio, 0.03); scene.environment = env.texture; pmrem.dispose(); studio.traverse((o) => { o.geometry?.dispose(); o.material?.dispose(); });
   const SEG = 96, geo = new T.LatheGeometry(Array.from({ length: N }, (_, i) => new T.Vector2(now[i], now[N + i])), SEG), pos = geo.attributes.position;
-  const mat = new T.MeshPhysicalMaterial({ color: 0x2f5d62, roughness: 0.42, clearcoat: 0.55, clearcoatRoughness: 0.25, side: T.DoubleSide });
+  const mat = new T.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.42, clearcoat: 0.55, clearcoatRoughness: 0.25, side: T.DoubleSide });
   // Banda sin esmaltar y una marca de torno: sin una asimetría, el giro de un sólido de revolución no se vería.
-  const cv = document.createElement('canvas'); cv.width = 1024; cv.height = 256; const g = cv.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, 1024, 256); g.fillStyle = '#e8b48c'; for (let x = 0; x <= 1024; x += 4) g.fillRect(x, 188 + Math.sin((x / 1024) * 12.566) * 22, 4, 256); g.globalAlpha = 0.5; g.fillStyle = '#fff'; for (let i = 0; i < 14; i++) g.fillRect(((i * 73) % 1000), 40 + ((i * 47) % 120), 34, 5);
+  const cv = document.createElement('canvas'); cv.width = 1024; cv.height = 256; const g = cv.getContext('2d'); g.fillStyle = '#2f5d62'; g.fillRect(0, 0, 1024, 256); g.fillStyle = '#e8b48c'; for (let x = 0; x <= 1024; x += 4) g.fillRect(x, 188 + Math.sin((x / 1024) * 12.566) * 22, 4, 256); g.globalAlpha = 0.12; g.fillStyle = '#fff'; for (let i = 0; i < 14; i++) g.fillRect(((i * 73) % 1000), 40 + ((i * 47) % 120), 34, 5);
   const tex = new T.CanvasTexture(cv); tex.colorSpace = T.SRGBColorSpace; tex.wrapS = T.RepeatWrapping; tex.flipY = false; mat.map = tex;
   const vase = new T.Mesh(geo, mat); scene.add(vase); scene.add(new T.DirectionalLight(0xffffff, 0.6));
   const sh = new T.Mesh(new T.CircleGeometry(2.6, 48), new T.ShaderMaterial({ transparent: true, depthWrite: false, vertexShader: 'varying vec2 u;void main(){u=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'varying vec2 u;void main(){gl_FragColor=vec4(.13,.11,.1,.34*pow(1.-min(1.,length(u)),1.7));}' })); sh.rotation.x = -Math.PI / 2; sh.position.y = -0.01; scene.add(sh);
-  stage.classList.add('live');
 
   let turn = 0.5, tv = 0, to = 0.5, raf = 0, last = 0, visible = true, held = false, frames = 0;
   const K = 60, C = 2 * Math.sqrt(K);                               // amortiguamiento crítico: el barro no rebota
@@ -74,7 +73,7 @@ try {
     for (let k = 0; k < N * 2; k++) if (Math.abs(goal[k] - now[k]) > 4e-4 || Math.abs(vel[k]) > 4e-4) { moved = true; break; }
     if (reduce.matches) { now.set(goal); vel.fill(0); turn = to; tv = 0; moved = true; }
     if (moved) reshape(); if (Math.abs(to - turn) > 5e-4 || Math.abs(tv) > 5e-4) busy = true; if (moved && !reduce.matches) busy = true;
-    vase.rotation.y = turn; renderer.render(scene, camera); stage.dataset.frames = ++frames;
+    vase.rotation.y = turn; renderer.render(scene, camera); stage.classList.add('live'); stage.dataset.frames = ++frames;
     raf = busy && visible ? requestAnimationFrame(tick) : 0;
   }
   wake = () => { if (!raf && visible) { last = 0; raf = requestAnimationFrame(tick); } };

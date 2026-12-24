@@ -30,6 +30,7 @@
 <section class="after"><p>Previsión de los próximos cuatro días y consejos para alérgicos.</p></section>
 <script type="module">
 const ctx = cv.getContext('2d'), reduce = matchMedia('(prefers-reduced-motion: reduce)');
+const GRAINS = 412;                                                // el dato del día: con 40 granos el aire se ve casi vacío
 const STEP = 1 / 60, MAX_CATCHUP = 0.1; let W = 0, H = 0, dpr = 1, quality = 1, N = 0;
 let px, py, vx, vy, size, depth; const wind = { x: 0, y: 0, vx: 0, vy: 0, on: 0 };
 let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;      // semilla fija: composición reproducible y testeable
@@ -38,7 +39,7 @@ function resize() {
   const r = field.getBoundingClientRect(); if (Math.round(r.width) === W && Math.abs(r.height - H) < 1) return;
   const ow = W || r.width, oh = H || r.height; W = Math.round(r.width); H = r.height; dpr = Math.min(devicePixelRatio || 1, 2) * quality;
   cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
-  const n = Math.round(Math.min(420, (W * H) / 3600)), old = N; N = n;
+  const n = Math.round(GRAINS * Math.min(1, Math.sqrt((W * H) / 1296000))), old = N; N = n;
   if (old) { for (let i = 0; i < Math.min(old, n); i++) { px[i] *= W / ow; py[i] *= H / oh; } if (n <= old) { draw(); return; } }
   const keep = old ? [px, py, vx, vy, size, depth] : null; [px, py, vx, vy, size, depth] = Array.from({ length: 6 }, () => new Float32Array(n));
   keep?.forEach((a, k) => [px, py, vx, vy, size, depth][k].set(a));

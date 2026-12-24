@@ -16,6 +16,7 @@ Animation Master conserva cuatro cosas: el modo, la dirección, el alcance y la 
 | API de GSAP y plugins | `gsap` | [gsap](gsap.md) |
 | Scroll suave | `lenis` | [scroll-and-transitions](scroll-and-transitions.md) |
 | Componentes animados listos en React | `react-bits` | [motion-and-frameworks](motion-and-frameworks.md) |
+| Movimiento de interfaz en general | `ui-animation`, y el `animate` de `impeccable` | Mismo terreno que esta skill: no las cargues además, salvo que la persona las nombre |
 | Diseño visual, jerarquía, identidad | `frontend-design`, `impeccable`, `hallmark`, `ui-ux-pro-max` | [motion-direction](motion-direction.md) |
 | Alternativas cuando algo no gusta | `alternativas-diseno` | Tres tesis de movimiento distintas |
 | Figuras técnicas y 3D explicativo | `anatomy` | [canvas-and-3d](canvas-and-3d.md) |
@@ -34,9 +35,9 @@ Por este orden: lo que ha pedido la persona ahora, sus instrucciones guardadas, 
 Contradicciones habituales:
 
 - **«GSAP o Lenis siempre» frente a la solución más simple.** Es una preferencia legítima: respétala. Aun así, un hover no necesita GSAP ni un panel interno necesita Lenis; dilo en una línea si te apartas.
-- **`gsap.ticker.lagSmoothing(0)` con Lenis.** Aparece en muchas guías y en alguna skill. Lenis 1.3 recomienda `autoRaf: true` y `lenis.on('scroll', ScrollTrigger.update)`.
+- **Lenis con GSAP.** Muchas guías piden `autoRaf: false`, `gsap.ticker` y `lagSmoothing(0)`; sus autores recomiendan ahora `autoRaf: true` y `lenis.on('scroll', ScrollTrigger.update)`. Valen las dos formas de mover el scroll, pero nunca juntas: avanzaría dos veces por fotograma. Si el proyecto ya tiene una, consérvala. En ambas, sin `lagSmoothing(0)`.
 - **`refreshPriority`.** En ScrollTrigger, el número más alto se recalcula primero. Hay documentación para agentes que lo dice al revés.
-- **`0.01ms` para todo con movimiento reducido.** Muy difundido y peor que una variante propia.
+- **`0.01ms` para todo con movimiento reducido.** Muy difundido, también en skills, y peor que una variante propia.
 
 Una skill de diseño decide cómo se ve; esta, cómo cambia. Si el movimiento exige cambiar la composición, se propone y no se hace por libre.
 

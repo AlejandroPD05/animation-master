@@ -17,11 +17,11 @@ Lee esto cuando vayas a comprobar movimiento o a afirmar algo sobre su resultado
 
 ## Recorrido estándar
 
-`P` es `node "${CLAUDE_SKILL_DIR}/scripts/motion_probe.mjs"`, o la ruta equivalente de esta carpeta.
+`P` es `node …/scripts/motion_probe.mjs` con la ruta completa que da `SKILL.md`, ejecutado desde el proyecto.
 
 1. `P qa URL` y abre las capturas que deja.
-2. `P film URL --load --ms 2500` para la entrada; `P film URL --do "…" --focus "SEL"` para cada interacción importante. **Abre la imagen.**
-3. Interrupción: `P track URL --do "click:X;wait:100;click:X" --sel "PANEL"`. `jumps` debe estar vacío y el estado final ser el de la última orden.
+2. `P film URL --load --ms 2500` para la entrada; `P film URL --do "…" --focus "SEL"` para cada interacción importante. **Abre la imagen.** Si la página cuenta algo con el scroll, `P film URL --do "scroll:700;wait:150;scroll:700;wait:150;scroll:700" --frames 16`, y otra vez con `--viewport 390x844`: `--load` no enseña nada de eso y `qa` no detecta una figura que llega tarde.
+3. Interrupción: `P track URL --do "click:X;wait:100;click:X" --sel "PANEL"`. `jumps` debe estar vacío y el estado final ser el de la última orden. `toggles` lista cuándo aparece o desaparece la caja (`display`, `popover`, `dialog`): un «desaparece» tras la última apertura es el fallo.
 4. Pulsaciones rápidas: `--do "click:X;click:X;click:X;click:X;click:X"`.
 5. Móvil: los mismos pasos con `--viewport 390x844`.
 6. Movimiento reducido: `--reduced`. Comprueba contenido y estado final, no solo que haya menos movimiento.
@@ -34,6 +34,7 @@ La sonda usa el Playwright del proyecto o de uno cercano; con `--pw DIR` o la va
 
 ## Qué mirar en la tira
 
+- ¿Alguien que solo viera la tira deduciría la tesis? Si no, está en el texto y no en el movimiento.
 - ¿Hay un punto de atención en cada fotograma, o dos?
 - ¿Algún fotograma intermedio es feo por sí solo: texto cortado, capas que asoman, elementos superpuestos?
 - Letras con descendente (g, p, q) dentro de máscaras.

@@ -1,6 +1,6 @@
 # Scripts
 
-Ninguno instala nada ni modifica tu proyecto. Todos explican sus opciones si los ejecutas sin argumentos (`validate_skill.py`, con `--help`).
+Ninguno instala nada ni toca tus archivos; la sonda guarda sus capturas en `./.motion-probe`, o donde diga `--out`. Todos explican sus opciones si los ejecutas sin argumentos (`validate_skill.py`, con `--help`).
 
 | Script | Para | Necesita |
 |---|---|---|
@@ -28,4 +28,4 @@ La sonda busca Playwright en la carpeta actual, en las superiores, en proyectos 
 - `qa` encuentra fallos mecánicos. No sabe si algo es bonito: abre las imágenes.
 - `motion_scan.py` da indicios por patrón. Cada uno se confirma leyendo el código.
 - Un ajuste de curva es una aproximación. Con menos de doce fotogramas, redondea y dilo.
-- `leak` puede señalar `heapKB` por simple calentamiento. Fíjate en listeners, nodos y ScrollTriggers.
+- `leak` puede señalar `heapKB` por simple calentamiento. Fíjate en listeners, nodos y ScrollTriggers. Con GSAP empaquetado solo cuenta estos últimos si en desarrollo haces `window.ScrollTrigger = ScrollTrigger`; si no, avisa.

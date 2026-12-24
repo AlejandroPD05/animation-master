@@ -60,10 +60,10 @@ function springTo(name, v0 = v) {
 const rubber = (o, d) => (o * d * 0.55) / (d + 0.55 * Math.abs(o));
 
 let drag = null;
-grab.addEventListener('pointerdown', (e) => { if (e.button) return; cancelAnimationFrame(raf); grab.setPointerCapture(e.pointerId); drag = { id: e.pointerId, from: y, py: e.clientY, moved: false, log: [[e.timeStamp, e.clientY]] }; });
+grab.addEventListener('pointerdown', (e) => { if (e.button) return; cancelAnimationFrame(raf); drag = { id: e.pointerId, from: y, py: e.clientY, moved: false, log: [[e.timeStamp, e.clientY]] }; });
 grab.addEventListener('pointermove', (e) => {
   if (drag?.id !== e.pointerId) return;
-  const d = e.clientY - drag.py; if (Math.abs(d) > 4) drag.moved = true;
+  const d = e.clientY - drag.py; if (!drag.moved && Math.abs(d) > 4) { drag.moved = true; grab.setPointerCapture(e.pointerId); }   // capturar antes robaría el clic al botón
   drag.log.push([e.timeStamp, e.clientY]); while (drag.log.length > 2 && e.timeStamp - drag.log[0][0] > 80) drag.log.shift();
   const s = snaps(), raw = drag.from + d; y = raw < s.full ? rubber(raw, H()) : raw > s.peek ? s.peek + rubber(raw - s.peek, H()) : raw; draw();
 });

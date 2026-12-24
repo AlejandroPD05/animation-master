@@ -13,14 +13,14 @@
  *   leak       repite una acción N veces y compara listeners, nodos, heap y animaciones
  *
  * Opciones
- *   --do "acciones"     click:SEL; hover:SEL; key:Escape; wait:MS; scroll:PX; scrollto:SEL; drag:SEL,DX,DY; goto:URL; eval:JS
+ *   --do "acciones"     click:SEL; hover:SEL; hover:SEL@x,y (ratón temblando en ese punto); key:Escape; wait:MS; scroll:PX; scrollto:SEL; drag:SEL,DX,DY; goto:URL; eval:JS (sin punto y coma: usa comas)
  *   --sel "a, b"        selectores para track (separados por ;)
  *   --ms 1500           duración observada tras la acción   --frames 12  fotogramas de film
  *   --focus "SEL;SEL"   film recorta esa zona: imprescindible para ver microinteracciones
  *   --viewport 390x844  tamaño                        --reduced         emula prefers-reduced-motion
  *   --cpu 4             ralentiza la CPU              --repeat 10       ciclos de leak
  *   --load              observa desde la carga, no desde una página ya asentada
- *   --out DIR           salida (por defecto ./.motion-probe)   --browser chromium|firefox|webkit
+ *   --out DIR           salida (por defecto ./.motion-probe, en la carpeta actual)   --browser chromium|firefox|webkit
  *   --pw DIR            carpeta cuyo node_modules contiene playwright      --headed    --json
  */
 import { createRequire } from 'node:module';
@@ -106,9 +106,10 @@ function installObservers() {
   watch('layout-shift', (e) => { if (!e.hadRecentInput) { M.cls += e.value; M.shifts.push({ t: Math.round(e.startTime), value: +e.value.toFixed(4), nodes: (e.sources || []).slice(0, 3).map((s) => label(s.node)) }); } });
   watch('long-animation-frame', (e) => M.loaf.push({ t: Math.round(e.startTime), ms: Math.round(e.duration), blocking: Math.round(e.blockingDuration), scripts: (e.scripts || []).slice(0, 2).map((s) => `${s.invoker || s.name} ${Math.round(s.duration)}ms${s.forcedStyleAndLayoutDuration > 1 ? ` (layout forzado ${Math.round(s.forcedStyleAndLayoutDuration)}ms)` : ''}`) }));
   M.sample = (sels) => sels.map((s) => { const n = document.querySelector(s); if (!n) return null; const r = n.getBoundingClientRect(), c = getComputedStyle(n); let o = 1; for (let p = n; p && p.nodeType === 1; p = p.parentElement) { const q = p === n ? c : getComputedStyle(p); o *= +q.opacity; if (q.visibility === 'hidden' || q.display === 'none') o = 0; } return { x: r.x, y: r.y, w: r.width, h: r.height, o }; });
-  M.record = (sels, ms) => new Promise((done) => {
+  M.record = (sels) => new Promise((done) => {
+    M.end = Infinity;                                          // la fija el comando cuando termina la acción
     const rows = [], t0 = performance.now(); let last = t0;
-    const step = (now) => { const t = performance.now() - t0; rows.push({ t: +t.toFixed(2), dt: +(now - last).toFixed(2), v: sels.length ? M.sample(sels) : null }); last = now; if (t < ms) requestAnimationFrame(step); else done(rows); };
+    const step = (now) => { const t = performance.now() - t0; rows.push({ t: +t.toFixed(2), dt: +(now - last).toFixed(2), v: sels.length ? M.sample(sels) : null }); last = now; if (performance.now() < M.end) requestAnimationFrame(step); else done(rows); };
     requestAnimationFrame((n) => { last = n; step(n); });
   });
 }
@@ -127,7 +128,7 @@ function readAnimations() {
   const gs = g ? g.globalTimeline.getChildren(true, true, false).map((t) => ({ target: t.targets().slice(0, 3).map(L).join(', '), props: Object.keys(t.vars).filter((k) => !/^(duration|ease|delay|stagger|scrollTrigger|on[A-Z]|overwrite|id|repeat|yoyo|immediateRender|startAt|parent|data|lazy|paused|runBackwards|isFromStart)/.test(k)), duration: t.duration(), repeat: t.repeat(), active: t.isActive() })) : [];
   const ST = window.ScrollTrigger ?? g?.core?.globals?.()?.ScrollTrigger;
   const st = ST?.getAll?.().map((s) => ({ trigger: L(s.trigger), start: Math.round(s.start), end: Math.round(s.end), pin: !!s.pin, scrub: s.vars.scrub ?? false })) ?? [];
-  return { list, gsap: gs, gsapVisible: !!g, scrollTriggers: st, canvas: document.querySelectorAll('canvas').length, video: [...document.querySelectorAll('video')].filter((v) => v.autoplay && !v.controls).length };
+  return { list, gsap: gs, gsapVisible: !!g, gsapHidden: !g && !!window.gsapVersions, scrollTriggers: st, canvas: document.querySelectorAll('canvas').length, video: [...document.querySelectorAll('video')].filter((v) => v.autoplay && !v.controls).length };
 }
 function endState() {
   // Un cajón, menú, tooltip o acordeón cerrado no es contenido perdido: capa fuera del flujo, o caja plegada a cero, con visibility: hidden.
@@ -164,6 +165,7 @@ async function perform(page, script, base) {
   for (const raw of (script || '').split(';').map((s) => s.trim()).filter(Boolean)) {
     const i = raw.indexOf(':'), verb = i < 0 ? raw : raw.slice(0, i), arg = i < 0 ? '' : raw.slice(i + 1).trim();
     if (verb === 'click') await page.click(arg, { timeout: 5000 });
+    else if (verb === 'hover' && /@-?[\d.]+\s*,\s*-?[\d.]+$/.test(arg)) { const at = arg.lastIndexOf('@'), [x, y] = arg.slice(at + 1).split(',').map(Number), b = await page.locator(arg.slice(0, at).trim()).first().boundingBox({ timeout: 5000 }); for (let k = 0; k < 40; k++) { await page.mouse.move(b.x + x + (k % 2), b.y + y); await sleep(16); } }
     else if (verb === 'hover') await page.hover(arg, { timeout: 5000 });
     else if (verb === 'key') await page.keyboard.press(arg);
     else if (verb === 'wait') await sleep(+arg);
@@ -181,13 +183,16 @@ async function prelude(page) {
   for (let m; (m = rest.match(/^\s*wait:(\d+)\s*(;|$)/)); rest = rest.slice(m[0].length)) await sleep(+m[1]);
   return rest;
 }
+const stopIn = (page) => page.evaluate((ms) => { window.__motion.end = performance.now() + ms; }, MS);
+const pageErrors = new Set();
 async function open(browser, url, { viewport = VP, reduced = flag('reduced'), touch = false, settle = true } = {}) {
   const context = await browser.newContext({ viewport, reducedMotion: reduced ? 'reduce' : 'no-preference', hasTouch: touch, isMobile: touch && opt('browser', 'chromium') !== 'firefox', deviceScaleFactor: 1 });
   const page = await context.newPage();
-  const errors = [];
-  page.on('console', (m) => m.type() === 'error' && errors.push(m.text().slice(0, 200)));
-  page.on('pageerror', (e) => errors.push(`excepción: ${e.message.slice(0, 200)}`));
-  page.on('requestfailed', (r) => errors.push(`red: ${r.url().slice(0, 120)} ${r.failure()?.errorText}`));
+  const errors = [], fail = (t) => { errors.push(t); pageErrors.add(t); };
+  page.on('console', (m) => m.type() === 'error' && fail(m.text().slice(0, 200)));
+  page.on('pageerror', (e) => fail(`excepción: ${e.message.slice(0, 200)}`));
+  page.on('requestfailed', (r) => fail(`red: ${r.url().slice(0, 120)} ${r.failure()?.errorText}`));
+  page.on('response', (r) => { if (r.status() >= 400 && r.request().isNavigationRequest()) fail(`HTTP ${r.status()} en ${r.url().slice(0, 120)}`); });
   await page.addInitScript(installObservers);
   const cdp = opt('browser', 'chromium') === 'chromium' ? await context.newCDPSession(page) : null;
   if (cdp && flag('cpu')) await cdp.send('Emulation.setCPUThrottlingRate', { rate: +opt('cpu', 4) });
@@ -202,7 +207,7 @@ const run = {
     const { page, errors } = await open(browser, url, { settle: !flag('load') });
     if (flag('load')) await page.goto(url, { waitUntil: 'domcontentloaded' });
     // Se muestrea varias veces: una transición corta puede empezar y acabar entre dos lecturas.
-    let r, busy = true; const seen = new Map(), act = perform(page, opt('do'), url).finally(() => { busy = false; });
+    let r, busy = true; const seen = new Map(), act = perform(page, opt('do'), url).finally(() => { busy = false; }); act.catch(() => {});
     for (let left = 8; left > 0; ) { r = await page.evaluate(readAnimations); for (const a of r.list) seen.set(`${a.kind}|${a.name}|${a.target}`, a); await sleep(50); if (!busy) left--; }
     await act; r.list = [...seen.values()];
     const rows = r.list.map((a) => ({ ...a, cost: a.props.some((p) => LAYOUT.test(p)) ? 'LAYOUT' : a.props.every((p) => CHEAP.test(p)) ? 'compositor*' : 'paint' }));
@@ -243,7 +248,7 @@ const run = {
     await sheet.setContent(`<style>body{margin:0;align-content:start;padding:12px;background:#777;display:grid;grid-template-columns:repeat(${cols},1fr);gap:10px;font:600 15px system-ui;color:#fff}img{display:block}figure{margin:0}figcaption{padding:3px 0}</style>${picked.map((s) => `<figure><div style="${view}"><img style="${pic}" src="data:image/jpeg;base64,${s.data}"></div><figcaption>${s.t < zero ? "antes" : `${Math.round(s.t - zero)} ms`}</figcaption></figure>`).join('')}`);
     mkdirSync(OUT, { recursive: true }); const f = join(OUT, `film-${VP.width}${flag('reduced') ? '-reduced' : ''}.png`);
     await sheet.screenshot({ path: f, fullPage: true });
-    return { sheet: rel(f), capturedFrames: shots.length, shown: picked.length, spanMs: Math.round(span), note: 'Tiempo 0 = inicio de la acción (los wait iniciales no cuentan). Chromium solo emite fotogramas cuando algo cambia' };
+    return { ...(focus && !box ? { focusWarning: `--focus "${focus}" no encontró nada visible: la tira es de la página entera` } : {}), sheet: rel(f), capturedFrames: shots.length, shown: picked.length, spanMs: Math.round(span), note: 'Tiempo 0 = inicio de la acción (los wait iniciales no cuentan). Chromium solo emite fotogramas cuando algo cambia' };
   },
 
   async track({ browser, url }) {
@@ -253,25 +258,26 @@ const run = {
     if (flag('load')) await page.goto(url, { waitUntil: 'commit' });
     if (flag('load')) await page.waitForSelector(sels[0], { state: 'attached', timeout: 8000 });
     const script = await prelude(page);
-    const rec = page.evaluate(([s, ms]) => window.__motion.record(s, ms), [sels, MS]);
-    await perform(page, script, url);
+    const rec = page.evaluate((s) => window.__motion.record(s), sels); rec.catch(() => {});
+    await perform(page, script, url); await stopIn(page);
     const rows = await rec, report = {};
     sels.forEach((sel, k) => {
       const data = rows.map((r) => ({ t: r.t, ...(r.v[k] ?? {}) })).filter((r) => r.x !== undefined);
       if (data.length < 5) { report[sel] = { error: 'el selector no existe o desapareció' }; return; }
       const file = save(`track-${k}.csv`, 't,x,y,w,h,opacity\n' + data.map((r) => [r.t, r.x, r.y, r.w, r.h, r.o].map((v) => +(+v).toFixed(3)).join(',')).join('\n'));
-      const channels = {}, jumps = [];
+      const channels = {}, jumps = [], shown = (r) => r.w + r.h > 0;
+      const toggles = data.slice(1).flatMap((r, i) => (shown(r) === shown(data[i]) ? [] : [`${shown(r) ? 'aparece' : 'desaparece'} (t=${r.t.toFixed(0)})`]));   // display, popover, dialog o hidden
       for (const [key, name, min, jumpAt] of [['x', 'x', 1, 12], ['y', 'y', 1, 12], ['w', 'ancho', 1, 12], ['h', 'alto', 1, 12], ['o', 'opacidad', 0.03, 0.4]]) {
         const s = data.map((r) => [r.t, r[key]]), vals = s.map((p) => p[1]), range = Math.max(...vals) - Math.min(...vals);
         if (range < min) continue;
-        const d = s.slice(1).map((p, i) => ({ t: p[0], dv: p[1] - s[i][1], dt: p[0] - s[i][0] }));
+        const d = s.slice(1).map((p, i) => ({ t: p[0], dv: shown(data[i]) === shown(data[i + 1]) ? p[1] - s[i][1] : 0, dt: p[0] - s[i][0] }));
         d.forEach((p, i) => { const near = Math.max(Math.abs(d[i - 1]?.dv ?? 0), Math.abs(d[i + 1]?.dv ?? 0)); if (Math.abs(p.dv) > jumpAt && Math.abs(p.dv) > near * 4 && p.dt < 40) jumps.push(`${name} salta ${p.dv.toFixed(key === 'o' ? 2 : 0)} en ${p.dt.toFixed(0)} ms (t=${p.t.toFixed(0)})`); });
         if (key === 'o') { const i = vals.findIndex((v) => v < 0.2); if (i > 0 && Math.max(...vals.slice(0, i)) > 0.8 && Math.max(...vals.slice(i)) > 0.8) jumps.push('parpadeo: visible -> oculto -> visible'); }
         const net = vals.at(-1) - vals[0];
         let curve; try { curve = Math.abs(net) > range * 0.3 ? describe(s) : { note: 'vuelve cerca del origen: no se ajusta una curva única' }; } catch (e) { curve = { note: e.message }; }
         channels[name] = { range: +range.toFixed(2), ...curve };
       }
-      report[sel] = { csv: file, samples: data.length, channels: Object.keys(channels).length ? channels : 'no se ha movido', jumps };
+      report[sel] = { csv: file, samples: data.length, channels: Object.keys(channels).length ? channels : 'no se ha movido', toggles, jumps };
     });
     return report;
   },
@@ -282,8 +288,8 @@ const run = {
     if (cdp) await cdp.send('Performance.enable');
     if (flag('load')) await page.goto(url, { waitUntil: 'commit' });
     const before = await metrics(), mark = await page.evaluate(() => { window.__motion.cls = 0; window.__motion.shifts = []; window.__motion.loaf = []; return performance.now(); });
-    const rec = page.evaluate((ms) => window.__motion.record([], ms), MS);
-    await perform(page, opt('do'), url);
+    const rec = page.evaluate(() => window.__motion.record([])); rec.catch(() => {});
+    await perform(page, opt('do'), url); await stopIn(page);
     const rows = (await rec).slice(1), after = await metrics();
     const m = await page.evaluate(() => ({ cls: window.__motion.cls, shifts: window.__motion.shifts, loaf: window.__motion.loaf }));
     const dts = rows.map((r) => r.dt).sort((a, b) => a - b), q = (p) => dts[Math.min(dts.length - 1, Math.floor(dts.length * p))], base = q(0.5);
@@ -295,14 +301,14 @@ const run = {
     const cycle = opt('do'); if (!cycle) throw new Error('leak necesita --do con un ciclo que vuelva al estado inicial (abrir; cerrar)');
     const { page, cdp } = await open(browser, url); if (!cdp) throw new Error('leak requiere chromium');
     await cdp.send('Performance.enable');
-    const snap = async () => { await cdp.send('HeapProfiler.collectGarbage'); await sleep(80); const m = Object.fromEntries((await cdp.send('Performance.getMetrics')).metrics.map((x) => [x.name, x.value])); const a = await page.evaluate(readAnimations); return { listeners: m.JSEventListeners, nodes: m.Nodes, heapKB: Math.round(m.JSHeapUsedSize / 1024), animations: a.list.length, scrollTriggers: a.scrollTriggers.length, canvas: a.canvas }; };
+    const snap = async () => { await cdp.send('HeapProfiler.collectGarbage'); await sleep(80); const m = Object.fromEntries((await cdp.send('Performance.getMetrics')).metrics.map((x) => [x.name, x.value])); const a = await page.evaluate(readAnimations); return { listeners: m.JSEventListeners, nodes: m.Nodes, heapKB: Math.round(m.JSHeapUsedSize / 1024), animations: a.list.length, scrollTriggers: a.scrollTriggers.length || (a.gsapHidden ? null : 0), canvas: a.canvas, gsapHidden: a.gsapHidden }; };
     const n = +opt('repeat', 10);
     for (let i = 0; i < 2; i++) await perform(page, cycle, url);              // calentamiento
     const a = await snap(); for (let i = 0; i < n; i++) await perform(page, cycle, url);
     const b = await snap(); for (let i = 0; i < n; i++) await perform(page, cycle, url);
     const c = await snap();
-    const suspicious = Object.keys(a).filter((k) => { const d1 = b[k] - a[k], d2 = c[k] - b[k]; return k === 'heapKB' ? d1 > 200 && d2 > 200 : d1 >= n * 0.5 && d2 >= n * 0.5; });
-    return { cycles: n, snapshots: [a, b, c], suspicious, verdict: suspicious.length ? `crece en ambas tandas: ${suspicious.join(', ')}` : 'estable tras el calentamiento' };
+    const suspicious = Object.keys(a).filter((k) => k !== 'gsapHidden' && a[k] !== null).filter((k) => { const d1 = b[k] - a[k], d2 = c[k] - b[k]; return k === 'heapKB' ? d1 > 200 && d2 > 200 : d1 >= n * 0.5 && d2 >= n * 0.5; });
+    return { cycles: n, snapshots: [a, b, c], suspicious, verdict: suspicious.length ? `crece en ambas tandas: ${suspicious.join(', ')}` : 'estable tras el calentamiento', ...(c.gsapHidden ? { warning: 'GSAP va empaquetado: sus tweens y ScrollTriggers NO se han contado. En desarrollo, expón window.ScrollTrigger = ScrollTrigger y repite' } : {}) };
   },
 
   async qa({ browser, url }) {
@@ -313,20 +319,25 @@ const run = {
       await page.goto(url, { waitUntil: 'load' }); await page.waitForLoadState('networkidle', { timeout: 6000 }).catch(() => {});
       await sleep(1400); await perform(page, opt('do'), url);
       await page.screenshot({ path: join(OUT, `qa-${v.id}-top.png`) });
-      const loops = (await page.evaluate(readAnimations)).list.filter((a) => a.iterations === 'infinito' && a.state === 'running').map((a) => a.target);
+      const live = await page.evaluate(readAnimations), loops = live.list.filter((a) => a.iterations === 'infinito' && a.state === 'running').map((a) => a.target);
       const sampleSel = await page.evaluate(() => { const v = [...document.querySelectorAll('h1,h2,h3,img,article,li,section > div')].slice(0, 40); v.forEach((n, i) => n.setAttribute('data-mp', i)); return v.map((_, i) => `[data-mp="${i}"]`); });
-      let travel = 0, prev = null, mid = false; const H = await page.evaluate(() => document.documentElement.scrollHeight);
+      let travel = 0, prev = null, mid = false; 
+      // En una aplicación con carcasa fija no se desplaza el documento, sino un contenedor.
+      const { H, inner } = await page.evaluate(() => {
+        const d = document.scrollingElement, big = [...document.querySelectorAll('body *')].filter((n) => /auto|scroll/.test(getComputedStyle(n).overflowY) && n.scrollHeight > n.clientHeight + 40).sort((a, b) => b.clientWidth * b.clientHeight - a.clientWidth * a.clientHeight)[0];
+        const s = (window.__scroller = d.scrollHeight > innerHeight + 40 || !big ? d : big); return { H: s.scrollHeight, inner: s !== d };
+      });
       for (let y = 0, guard = 0; y < H && guard < 60; y += v.viewport.height * 0.6, guard++) {
-        if (v.touch) await page.evaluate((d) => scrollBy(0, d), v.viewport.height * 0.6); else await page.mouse.wheel(0, v.viewport.height * 0.6);
+        if (v.touch || inner) await page.evaluate((d) => window.__scroller.scrollBy(0, d), v.viewport.height * 0.6); else await page.mouse.wheel(0, v.viewport.height * 0.6);
         await sleep(130);
-        const s = await page.evaluate((q) => ({ sy: scrollY, v: window.__motion.sample(q) }), sampleSel);
+        const s = await page.evaluate((q) => ({ sy: window.__scroller.scrollTop, v: window.__motion.sample(q) }), sampleSel);
         if (prev) s.v.forEach((n, i) => { const p = prev.v[i]; if (n && p) travel += Math.abs(n.x - p.x) + Math.min(Math.abs(n.y - p.y), Math.abs(n.y + s.sy - (p.y + prev.sy))); /* el mínimo descarta sticky y fixed */ });
         prev = s; if (!mid && y > H * 0.4) { mid = true; await page.screenshot({ path: join(OUT, `qa-${v.id}-mid.png`) }); }
       }
       await sleep(900); await page.screenshot({ path: join(OUT, `qa-${v.id}-end.png`) });
       const end = await page.evaluate(endState), cls = await page.evaluate(() => ({ cls: +window.__motion.cls.toFixed(4), worst: window.__motion.shifts.sort((a, b) => b.value - a.value).slice(0, 2) }));
       await context.close();
-      return [v.id, { errors: [...new Set(errors)].slice(0, 6), ...end, ...cls, infiniteLoops: [...new Set(loops)].slice(0, 8), spatialTravelPx: Math.round(travel) }];
+      return [v.id, { errors: [...new Set(errors)].slice(0, 6), ...end, ...cls, infiniteLoops: [...new Set(loops)].slice(0, 8), ...(live.gsapHidden ? { gsapHidden: true } : {}), spatialTravelPx: Math.round(travel) }];
     }));
     const r = Object.fromEntries(results), issues = [];
     for (const [id, x] of Object.entries(r)) {
@@ -339,7 +350,7 @@ const run = {
     }
     if (r.reduced.infiniteLoops.length) issues.push(`reduced: siguen ${r.reduced.infiniteLoops.length} bucle(s) infinitos`);
     if (r.desktop.spatialTravelPx > 400 && r.reduced.spatialTravelPx > r.desktop.spatialTravelPx * 0.6) issues.push('reduced: el desplazamiento espacial apenas baja respecto a la versión normal');
-    return { issues, variants: r, screenshots: `${rel(OUT)}${sep}qa-*.png (míralas: este comando no juzga la calidad visual)` };
+    return { issues, ...(r.desktop.gsapHidden ? { warning: 'GSAP va empaquetado: sus bucles infinitos no se han contado' } : {}), variants: r, screenshots: `${rel(OUT)}${sep}qa-*.png (míralas: este comando no juzga la calidad visual)` };
   },
 };
 
@@ -348,7 +359,7 @@ try {
   site = await resolveUrl(target);
   const l = await launch(); browser = l.browser;
   const result = await run[command]({ browser, url: site.url });
-  const doc = { command, target, browser: l.info, viewport: command === 'qa' ? 'varios' : `${VP.width}x${VP.height}`, reducedMotion: flag('reduced'), ...result };
+  const doc = { command, target, browser: l.info, viewport: command === 'qa' ? 'varios' : `${VP.width}x${VP.height}`, reducedMotion: flag('reduced'), ...(command !== 'qa' && pageErrors.size ? { warning: 'La página da errores: este resultado puede no significar nada', pageErrors: [...pageErrors].slice(0, 6) } : {}), ...result };
   save(`${command}.json`, JSON.stringify(doc, null, 2));
   console.log(JSON.stringify(doc, null, flag('json') ? 0 : 2));
   if (command === 'qa' && result.issues.length) code = 1;

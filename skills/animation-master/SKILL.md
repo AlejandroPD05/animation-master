@@ -1,6 +1,6 @@
 ---
 name: animation-master
-description: 'Anima, repara, audita y optimiza movimiento web: crea animaciones con intención, mejora las existentes, recrea referencias (vídeo, GIF, URL), corrige tirones, saltos y transiciones rotas, optimiza GSAP, ScrollTrigger, Motion, CSS, WAAPI, SVG, Lottie, Rive, Canvas y Three.js, y verifica el resultado en un navegador real. Úsala siempre que algo se mueva o deba moverse en una web: hero, scroll, parallax, hover, menús, modales, cards, texto, listas, drag, transiciones de página, loaders, 3D, movimiento reducido o rendimiento en móvil. También si la persona no dice "animación": "se ve estático", "va a tirones", "no se siente fluido", "dale vida", "quiero algo como esta web", "el menú parpadea". Use it to create, improve, recreate, debug, audit, migrate or speed up web animation, transitions, micro-interactions and motion systems in any framework. No para edición de vídeo, animación de personajes en Blender ni diseño estático sin movimiento.'
+description: 'Animación web: crea, mejora, repara, audita y optimiza movimiento. Recrea referencias (vídeo, GIF, URL), corrige tirones, saltos y transiciones rotas, optimiza GSAP, ScrollTrigger, Motion, CSS, WAAPI, SVG, Lottie, Rive, Canvas y Three.js, y verifica el resultado en un navegador real. Úsala siempre que algo se mueva o deba moverse en una web: hero, scroll, parallax, hover, menús, modales, cards, texto, listas, drag, transiciones de página, loaders, 3D, movimiento reducido o rendimiento en móvil. También si la persona no dice "animación": "se ve estático", "va a tirones", "no se siente fluido", "dale vida", "quiero algo como esta web", "el menú parpadea". Use it to create, improve, recreate, debug, audit, migrate or speed up web animation, transitions, micro-interactions and motion systems in any framework. No para edición de vídeo, animación de personajes en Blender ni diseño estático sin movimiento.'
 license: MIT
 compatibility: Funciona solo con lectura y edición de archivos. Los scripts necesitan Node 20+ o Python 3.10+; la sonda visual necesita un Playwright ya instalado y el análisis de vídeo, ffmpeg.
 metadata:
@@ -39,15 +39,15 @@ El proceso se ajusta al tamaño. Un hover que parpadea pide causa, arreglo y pru
 
 Antes de escribir código, decide y di en dos o tres frases:
 
-- **Tesis**: qué debe entender o sentir alguien gracias al movimiento, dicho con algo propio de este producto. «Entradas suaves y elegantes» vale para cualquiera, así que no vale. «Las piezas llegan en el orden en que se monta un violín» sí.
+- **Tesis**: qué debe entender o sentir alguien gracias al movimiento, dicho con algo propio de este producto. «Entradas suaves y elegantes» vale para cualquiera, así que no vale. «Las piezas llegan en el orden en que se monta un violín» sí. Piensa tres y descarta las que servirían a la competencia.
 - **Momento principal**: uno por vista. Lo demás lo acompaña o se queda quieto.
 - **Lo que no se mueve** y por qué.
 
-Dos regímenes. En **producto** (paneles, formularios, herramientas) el movimiento explica cambios de estado, dura entre 100 y 300 ms y nunca hace esperar. En **narrativa** (landing, portfolio, campaña) puede llevar el ritmo, siempre que el contenido se lea sin él.
+Dos regímenes. En **producto** (paneles, formularios, herramientas) el movimiento explica cambios de estado, dura entre 80 y 320 ms y nunca hace esperar. En **narrativa** (landing, portfolio, campaña) puede llevar el ritmo, siempre que el contenido se lea sin él.
 
-Señales de plantilla que hay que retirar o justificar: todas las secciones entran con el mismo fundido hacia arriba, cascada en todas las listas, elementos flotando sin fin, brillo que sigue al cursor, contadores que suben, texto letra a letra en párrafos, hover que agranda todo, scroll secuestrado.
+Señales de plantilla que hay que retirar o justificar: todas las secciones entran con el mismo fundido hacia arriba, cascada en todas las listas, elementos flotando sin fin, brillo que sigue al cursor, contadores que suben, texto letra a letra en párrafos, hover que agranda todo, scroll secuestrado, titular que sube por líneas tras una máscara sin relación con el tema, marquesina de relleno.
 
-Más criterio y ejemplos por tipo de producto: [motion-direction](references/motion-direction.md). Si pide varias piezas o un sistema: [motion-systems](references/motion-systems.md).
+En CREATE y ENHANCE de una vista completa, lee antes [motion-direction](references/motion-direction.md). Si pide varias piezas o un sistema: [motion-systems](references/motion-systems.md).
 
 ## 4. Plano
 
@@ -65,7 +65,7 @@ La solución más sencilla que dé el mejor resultado. Sube un escalón solo cua
 6. **Motion** en React o Vue para presencia, `layout` y gestos con estado. **GSAP** para secuencias largas, scroll coreografiado, texto partido y SVG complejo.
 7. **Canvas, WebGL, Rive, Lottie** cuando el DOM no puede: muchos elementos, 3D, personajes con estados.
 
-Una dependencia nueva se justifica en una línea, con su peso y su licencia, y no se instala sin permiso si nadie la pidió. Matriz completa: [technology-selection](references/technology-selection.md).
+Una dependencia nueva se justifica en una línea, con su peso y su licencia, y no se instala sin permiso si nadie la pidió (una preferencia escrita en `CLAUDE.md` o en el proyecto cuenta como haberla pedido, donde encaje). Matriz completa: [technology-selection](references/technology-selection.md).
 
 ## 6. Reglas al construir
 
@@ -83,10 +83,10 @@ Cada una existe porque su ausencia es un fallo frecuente y silencioso.
 
 ## 7. Verificar
 
-Leer el código no demuestra cómo se mueve. Con Playwright disponible, usa la sonda (`node "${CLAUDE_SKILL_DIR}/scripts/motion_probe.mjs"`; sin argumentos muestra la ayuda):
+Leer el código no demuestra cómo se mueve. Con Playwright disponible, usa la sonda (`node "${CLAUDE_SKILL_DIR}/scripts/motion_probe.mjs"`; sin argumentos muestra la ayuda). Ejecútala desde el proyecto y, en AUDIT y EXPLAIN, con `--out` hacia una carpeta temporal, porque por defecto escribe `./.motion-probe`. En las referencias, `scripts/…` es siempre `${CLAUDE_SKILL_DIR}/scripts/…`.
 
 - `qa URL`: consola, contenido oculto, CLS y desbordes en escritorio, móvil y movimiento reducido.
-- `film URL --do "click:#menu" --focus "#panel"`: tira de fotogramas. **Ábrela y mírala**; es donde aparecen los defectos que el código no enseña.
+- `film URL --do "click:#menu" --focus "#panel"`: tira de fotogramas. **Ábrela y mírala**; es donde aparecen los defectos que el código no enseña. Pregúntate si alguien deduciría la tesis viendo solo la tira. Con scroll, filma también el recorrido, en escritorio y en móvil.
 - `track`: trayectoria y curva reales. `perf`, `leak` e `inventory` cuando el encargo sea de rendimiento o limpieza.
 
 Si no hay Playwright, usa el navegador que tengas a mano; no lo instales sin permiso. Prueba también interrumpir a la mitad, pulsar rápido varias veces, cambiar el tamaño, volver atrás y navegar entre rutas. Método completo: [visual-qa](references/visual-qa.md).

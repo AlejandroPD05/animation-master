@@ -32,7 +32,7 @@
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 1rem; }
   .tool { position: relative; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 1rem; display: grid; gap: 0.75rem; transition: border-color var(--t-state); }
   .tool svg { width: 100%; height: 120px; background: var(--bg); border-radius: 6px; }
-  .tool .move { transform-box: view-box; transition: transform 260ms var(--out); }
+  .tool .move { transform-box: view-box; transform: var(--rest, none); transition: transform 260ms var(--out); }
   .tool h2 { font-size: 1.0625rem; } .tool p { color: var(--soft); }
   .row { display: flex; gap: 0.5rem; }
   /* La tarjeta no flota: la herramienta hace un gesto de lo que sirve. Hover y foco comparten señal. */
@@ -68,7 +68,7 @@
   /* Se quita el viaje, se conserva la información: los fundidos y colores siguen contando qué ha pasado. */
   @media (prefers-reduced-motion: reduce) {
     .btn > span, .btn .busy, .btn .done, .btn[data-state] .idle, .btn[data-state="done"] .busy, [popover], dialog { transform: none !important; }
-    .btn:active, .icon:active, .tool:hover .move, .tool:has(:focus-visible) .move { transform: none; }
+    .btn:active, .icon:active { transform: none; } .tool:hover .move, .tool:has(:focus-visible) .move { transform: var(--rest, none); }
   }
 </style>
 </head>
@@ -87,7 +87,7 @@
 const TOOLS = [
   ['Taladro percutor', 'Brocas de 4 a 12 mm', 'translateX(16px)', '<g class="move"><path d="M120 50h58v4h-58z" fill="#5b6860"/></g><path d="M130 45h16v14h-16z" fill="#17211b"/><path d="M60 40h70v24H60z" fill="#1d6b45"/><path d="M72 64h22l-6 36H70z" fill="#17211b"/>'],
   ['Sierra de costilla', 'Corte fino en madera', 'translateX(-26px)', '<g class="move"><path d="M50 40h110v26H50z" fill="#cfd6cd"/><path d="M50 36h110v6H50z" fill="#17211b"/><path d="M160 36h30v36h-24z" fill="#ffcf3f"/></g><path d="M40 72h130v22H40z" fill="#caa066"/>'],
-  ['Nivel láser', 'Autonivelante, 15 m', 'scaleX(1)', '<path d="M46 44h40v40H46z" fill="#17211b"/><g class="move" style="transform:scaleX(.25);transform-origin:86px 60px"><path d="M86 62h120" stroke="#d9402b" stroke-width="3"/></g>'],
+  ['Nivel láser', 'Autonivelante, 15 m', 'scaleX(1)', '<path d="M46 44h40v40H46z" fill="#17211b"/><g class="move" style="--rest:scaleX(.25);transform-origin:86px 60px"><path d="M86 62h120" stroke="#d9402b" stroke-width="3"/></g>'],
 ];
 const reduce = matchMedia('(prefers-reduced-motion: reduce)');
 grid.innerHTML = TOOLS.map(([n, d, use, art]) => `<article class="tool" style="--use:${use}"><svg viewBox="0 0 220 120" aria-hidden="true">${art}</svg><div><h2>${n}</h2><p>${d}</p></div><div class="row"><button class="btn" data-reserve="${n}"><span class="idle">Reservar</span><span class="busy" aria-hidden="true">Reservando</span><span class="done" aria-hidden="true">Reservada</span></button><button class="icon" data-menu aria-label="Más opciones de ${n}">⋯</button></div></article>`).join('');

@@ -107,7 +107,7 @@ La opción para todos es la rejilla `0fr` a `1fr`:
 
 ## linear() y muelles
 ```bash
-node ../scripts/easing.mjs spring --duration 0.5 --bounce 0.2   # imprime --spring-duration y --spring-ease
+node scripts/easing.mjs spring --duration 0.5 --bounce 0.2   # imprime --spring-duration y --spring-ease
 ```
 
 - Usa la duración que imprime, no la perceptual: ese muelle de 0,5 s tarda 642 ms en asentarse. Recortarla deja un salto al final.
@@ -190,10 +190,10 @@ Leído en el código de cada motor (`main`, diciembre de 2026; Chromium y Firefo
 
 ## Cómo comprobarlo
 ```bash
-node ../scripts/motion_probe.mjs inventory page.html --do "click:#open"      # propiedades vivas y cuáles hacen layout
-node ../scripts/motion_probe.mjs track page.html --do "click:#t;wait:120;click:#t" --sel "#panel" --ms 900   # jumps debe salir vacío
-node ../scripts/motion_probe.mjs film page.html --do "click:#open;wait:400;key:Escape" --focus "dialog"
-node ../scripts/motion_probe.mjs film page.html --browser firefox --do "click:#close" --focus "#panel"       # aquí se ve si la salida existe
+node scripts/motion_probe.mjs inventory page.html --do "click:#open"      # propiedades vivas y cuáles hacen layout
+node scripts/motion_probe.mjs track page.html --do "click:#t;wait:120;click:#t" --sel "#panel" --ms 900   # jumps debe salir vacío
+node scripts/motion_probe.mjs film page.html --do "click:#open;wait:400;key:Escape" --focus "dialog"
+node scripts/motion_probe.mjs film page.html --browser firefox --do "click:#close" --focus "#panel"       # aquí se ve si la salida existe
 ```
 
 En `track`, el salto de dos `@keyframes` opuestos aparece como «x salta 92 en 17 ms»; con `moveTo` no aparece ninguno. El «compositor*» de `inventory` significa candidato: confírmalo en Chrome con las razones de no composición del panel Performance, y en Firefox con el panel Animations. `qa` cuenta como contenido oculto un panel `0fr` cerrado y una tarjeta con `play-backwards` ya pasada: ahí es lo esperado.

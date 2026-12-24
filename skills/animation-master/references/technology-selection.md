@@ -11,7 +11,7 @@ Primero, dos filtros que ganan a cualquier tabla: **lo que ya usa el proyecto** 
 | Hover, foco, pulsación | CSS `transition` | nada | |
 | Aparecer y desaparecer (menú, modal) | CSS `@starting-style` con `popover` o `dialog` | Motion `AnimatePresence` | React retira el nodo y la salida importa en todos los navegadores |
 | Altura automática | `grid-template-rows: 0fr → 1fr` | `interpolate-size` como mejora | Ver soporte en [css-and-waapi](css-and-waapi.md) |
-| Muelle sin gesto | `linear()` generado con `easing.mjs` | WAAPI o Motion | Hay que interrumpirlo conservando velocidad |
+| Muelle sin gesto | `linear()` generado con `easing.mjs` | Muelle propio en JS ([spring-sheet](../examples/javascript/spring-sheet.html)) o Motion | Hay que interrumpirlo conservando velocidad: CSS y WAAPI conservan la posición, no la velocidad |
 | Arrastre con inercia | Pointer Events y un muelle propio (60 líneas) | Motion `drag`, GSAP Draggable | Hay límites, reordenación o varios gestos |
 | Aparecer al hacer scroll | `IntersectionObserver` y una clase | `animation-timeline: view()` | El progreso sigue al scroll |
 | Progreso ligado al scroll | `animation-timeline` | GSAP ScrollTrigger | Hay varios elementos coordinados, inercia o cálculos |

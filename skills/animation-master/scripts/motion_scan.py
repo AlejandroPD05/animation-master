@@ -27,6 +27,7 @@ LIBS = ["gsap", "@gsap/react", "motion", "framer-motion", "motion-v", "lenis", "
         "@rive-app/webgl2", "@rive-app/react-canvas", "@rive-app/react-webgl2", "aos", "swiper", "@barba/core", "ogl",
         "react", "next", "vue", "nuxt", "svelte", "@sveltejs/kit", "astro", "@angular/core", "@angular/animations", "tailwindcss",
         "tw-animate-css", "tailwindcss-animate", "@playwright/test", "playwright", "vite", "typescript"]
+MOTION_LIBS = r"gsap|motion|framer-motion|motion-v|lenis|locomotive-scroll|animejs|three|@react-three/\w+|@react-spring/\w+|@rive-app/[\w-]+|@lottiefiles/[\w-]+|lottie-web|lottie-react|aos|swiper|@angular/animations|pixi\.js|ogl"
 LAYOUT = r"(?:width|height|max-height|min-height|max-width|top|left|right|bottom|margin(?:-\w+)?|padding(?:-\w+)?|font-size|letter-spacing|line-height|inset)"
 
 # id, gravedad orientativa, mensaje, patrón, extensiones, condición opcional sobre el archivo completo
@@ -38,13 +39,13 @@ RULES: list[Rule] = [
     ("gsap-no-cleanup", "alta", "GSAP en un componente sin useGSAP / context / matchMedia / revert / kill", r"\bgsap\.(?:to|from|fromTo|timeline)\(|ScrollTrigger\.create\(", {".jsx", ".tsx", ".vue", ".svelte"}, lambda s: not re.search(r"useGSAP|gsap\.context|matchMedia\(|\.revert\(|\.kill\(", s)),
     ("raf-no-cancel", "alta", "requestAnimationFrame en un componente sin cancelAnimationFrame", r"requestAnimationFrame\(", {".jsx", ".tsx", ".vue", ".svelte"}, lambda s: "cancelAnimationFrame" not in s),
     ("listener-no-cleanup", "alta", "addEventListener global en un componente sin removeEventListener ni AbortSignal", r"(?:window|document)\.addEventListener\(", {".jsx", ".tsx", ".vue", ".svelte"}, lambda s: "removeEventListener" not in s and "signal" not in s),
-    ("useframe-setstate", "alta", "setState dentro de useFrame: re-render de React en cada fotograma", r"useFrame\([^)]*\)\s*=>\s*\{[^}]*\bset[A-Z]\w*\(", {".jsx", ".tsx"}, None),
+    ("useframe-setstate", "alta", "setState dentro de useFrame: re-render de React en cada fotograma", r"useFrame\([^)]*\)\s*=>\s*\{[^}]*(?<![.\w])set[A-Z]\w*\(", {".jsx", ".tsx"}, None),
     ("useframe-alloc", "media", "se crean objetos three en cada fotograma: reutiliza uno externo", r"useFrame\([^)]*\)\s*=>\s*\{[^}]*new\s+(?:THREE\.)?(?:Vector|Quaternion|Matrix|Color|Euler)", {".jsx", ".tsx"}, None),
     ("three-no-dispose", "media", "renderer de three sin dispose()", r"new\s+(?:THREE\.)?(?:WebGL|WebGPU)Renderer\(", None, lambda s: ".dispose(" not in s),
     ("timeline-order", "alta", "animation-timeline declarado antes del shorthand animation, que lo reinicia", r"animation-timeline\s*:[^;]+;[^{}]*?(?<![\w-])animation\s*:", None, None),
     ("timeline-no-supports", "media", "animation-timeline sin @supports: comprueba el estado sin soporte", r"animation-timeline\s*:", None, lambda s: "@supports" not in s and "CSS.supports" not in s),
     ("will-change-static", "baja", "will-change fijo en CSS: retiene una capa por elemento", r"will-change\s*:\s*(?!auto)", None, None),
-    ("timeout-sequence", "media", "setTimeout con cambio de clase o estado: secuencia frágil si se interrumpe", r"setTimeout\([^;]{0,120}(?:classList|\.style\.|set[A-Z]\w*\()", None, None),
+    ("timeout-sequence", "media", "setTimeout con cambio de clase o estado: secuencia frágil si se interrumpe", r"setTimeout\([^;]{0,120}(?:classList|\.style\.|(?<![.\w])set[A-Z]\w*\()", None, None),
     ("smooth-global", "baja", "scroll-behavior: smooth global: chocará con Lenis/ScrollTrigger y con cambios de ruta", r"(?:html|:root)[^{}]*\{[^}]*scroll-behavior\s*:\s*smooth", None, None),
     ("focus-removed", "alta", "outline eliminado: comprueba que hay un :focus-visible equivalente", r"outline\s*:\s*(?:none|0)\b", None, lambda s: "focus-visible" not in s),
 ]
@@ -61,7 +62,8 @@ def files(root: Path):
             continue
         for p in entries:
             if p.is_dir():
-                if p.name not in SKIP and not p.name.startswith("dist") and not p.is_symlink():
+                # Las carpetas ocultas (.claude, .agents…) no son el proyecto.
+                if p.name not in SKIP and not p.name.startswith(("dist", ".")) and not p.is_symlink():
                     stack.append(p)
             elif p.suffix in STYLE | MIXED | CODE and not p.name.endswith((".min.js", ".min.css", ".d.ts")) and p.stat().st_size < 600_000:
                 yield p
@@ -73,7 +75,8 @@ def strip_comments(s: str) -> str:
 
 
 def stack_of(root: Path) -> dict:
-    out: dict = {"packages": {}, "lockfiles": [n for n in ("package-lock.json", "pnpm-lock.yaml", "yarn.lock", "bun.lock", "bun.lockb") if (root / n).exists()]}
+    inner = sorted(p.parent.relative_to(root).as_posix() for g in ("*/package.json", "*/*/package.json") for p in root.glob(g) if not SKIP & set(p.parts) and not any(x.startswith(".") for x in p.relative_to(root).parts))
+    out: dict = {"packages": {}, "innerPackages": inner[:12], "lockfiles": [n for n in ("package-lock.json", "pnpm-lock.yaml", "yarn.lock", "bun.lock", "bun.lockb") if (root / n).exists()]}
     try:
         pkg = json.loads((root / "package.json").read_text(encoding="utf-8-sig"))
     except (OSError, ValueError):
@@ -96,6 +99,7 @@ def scan(root: Path) -> dict:
     dur, ease, imports = Counter(), Counter(), Counter()
     reduced, infinite, motion_files, total = [], [], set(), 0
     css_vars: dict[str, str] = {}
+    refs: Counter = Counter()
     for p in files(root):
         try:
             raw = p.read_text(encoding="utf-8", errors="replace")
@@ -119,19 +123,30 @@ def scan(root: Path) -> dict:
         for m in KEYFRAMES.finditer(s):
             if re.search(rf"(?<![\w-]){LAYOUT}\s*:", m.group(2)):
                 hits["layout-keyframes"].append(f"{rel}:{line(m.start())} ({m.group(1)})")
-        infinite += [f"{rel}:{line(m.start())}" for m in re.finditer(r"animation(?:-iteration-count)?\s*:[^;{}]*\binfinite\b|repeat\s*:\s*(?:-1|Infinity)\b|iterations\s*:\s*Infinity", s)]
+        infinite += [f"{rel}:{line(m.start())}" for m in re.finditer(r"animation(?:-iteration-count)?\s*:[^;{}]*\binfinite\b|repeat\s*:\s*(?:-1|Infinity)\b|iterations\s*:\s*Infinity|--animate-[\w-]+\s*:[^;{}]*\binfinite\b|(?<![\w-])animate-(?:spin|pulse|ping|bounce)\b", s)]
         for m in re.finditer(r"(--[\w-]*(?:dur|ease|time|motion|spring|delay)[\w-]*)\s*:\s*([^;}{]+)[;}]", s):
             css_vars[m.group(1)] = m.group(2).strip()[:70]
         for m in re.finditer(r"(?<![\w-])(?:transition|animation)(?:-duration)?\s*:\s*([^;{}]+)", s):
+            refs.update(re.findall(r"var\((--[\w-]+)", m.group(1)))
             for part in re.split(r",(?![^(]*\))", m.group(1)):
                 t = re.search(TIME, part)
-                if t:
+                if t and float(t.group(1)) * (1000 if t.group(2) == "s" else 1) >= 1:  # 0.01ms es un apagado, no una duración
                     dur[f"{round(float(t.group(1)) * (1000 if t.group(2) == 's' else 1))}ms"] += 1
                 ease.update(re.findall(r"cubic-bezier\([^)]*\)|(?<![\w-])(?:ease-in-out|ease-in|ease-out|ease|linear)(?![\w(-])", part))
         if p.suffix in CODE | MIXED:
             dur.update(f"{round(float(v) * 1000)}ms" for v in re.findall(r"\bduration\s*:\s*(\d*\.?\d+)(?=\s*[,}\n])", s) if float(v) <= 20)
+            dur.update(f"{v}ms" for v in re.findall(r"(?<![\w-])duration-(\d+)\b", s))
+            ease.update(f"[{v}]" for v in re.findall(r"\bease\s*:\s*\[([^\]]+)\]", s))
             ease.update(re.findall(r"\bease\s*:\s*['\"]([\w.(),\s-]+)['\"]", s))
-            imports.update(re.findall(r"from\s+['\"]((?:gsap|motion|framer-motion|lenis|three|@react-three|@rive-app|@lottiefiles|animejs)[\w/@.-]*)['\"]", s))
+            imports.update(re.findall(rf"(?:from\s+|import\s*\(?\s*|require\(\s*)['\"]((?:{MOTION_LIBS})(?:[/@][\w/@.-]*)?)['\"]", s))
+        imports.update(f"{m} (script)" for m in re.findall(rf"<script[^>]+src=['\"][^'\"]*?/({MOTION_LIBS})(?=[@/.])", s))
+    for name, n in refs.items():  # var(--dur-1) cuenta como la duración o la curva que contiene
+        value = css_vars.get(name, "")
+        t = re.fullmatch(TIME.replace(r"\b", ""), value)
+        if t:
+            dur[f"{round(float(t.group(1)) * (1000 if t.group(2) == 's' else 1))}ms"] += n
+        elif re.match(r"cubic-bezier|linear\(|ease", value):
+            ease[value] += n
     meta = {r[0]: (r[1], r[2]) for r in RULES} | {"layout-keyframes": ("media", "@keyframes anima propiedades que recalculan layout")}
     findings = [{"id": k, "severity": meta[k][0], "message": meta[k][1], "count": len(v), "where": v} for k, v in hits.items() if v]
     pk = stack_of(root)
@@ -165,6 +180,8 @@ def main() -> int:
     few = lambda d, n=14: ", ".join(f"{k} ×{v}" for k, v in list(d.items())[:n]) or "ninguna"
     print(f"Proyecto: {r['root']}\nArchivos: {r['filesScanned']} leídos, {r['filesWithMotion']} con movimiento")
     print("Stack: " + (", ".join(f"{k} {v['installed'] if v['installed'] != 'no instalado' else v['declared'] + ' (no instalado)'}" for k, v in r["stack"]["packages"].items()) or r["stack"].get("note", "sin librerías conocidas")))
+    if r["stack"]["innerPackages"]:
+        print(f"Hay otros package.json: {', '.join(r['stack']['innerPackages'])}. Repite el censo en el que toque")
     print(f"Importaciones: {few(r['imports'])}\nDuraciones ({len(r['durations'])} distintas): {few(r['durations'])}\nCurvas ({len(r['easings'])} distintas): {few(r['easings'])}")
     print("Tokens de movimiento: " + (", ".join(f"{k}={v}" for k, v in list(r["motionTokens"].items())[:12]) or "ninguno"))
     print(f"Reduced motion en: {', '.join(r['reducedMotionIn'][:8]) or 'ningún archivo'}")

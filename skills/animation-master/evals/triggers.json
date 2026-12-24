@@ -1,6 +1,6 @@
 [
   {
-    "query": "mi landing se ve estática, dale vida al hero sin pasarte, es para un estudio de arquitectura",
+    "query": "mi landing parece un pdf, que se note que detrás hay gente, es para un estudio de arquitectura",
     "should_trigger": true
   },
   {
@@ -24,7 +24,7 @@
     "should_trigger": true
   },
   {
-    "query": "cuando filtro la lista los elementos aparecen y desaparecen de golpe, no se siente fluido",
+    "query": "al filtrar la lista los elementos aparecen y desaparecen a trompazos y cansa la vista",
     "should_trigger": true
   },
   {
@@ -56,7 +56,7 @@
     "should_trigger": false
   },
   {
-    "query": "el build de vite tarda 4 minutos, ¿cómo lo bajo?",
+    "query": "el modal deja el body bloqueado y no puedo hacer scroll al cerrarlo, creo que es un overflow hidden que se queda",
     "should_trigger": false
   },
   {
@@ -64,7 +64,7 @@
     "should_trigger": false
   },
   {
-    "query": "mi endpoint de express responde lento cuando hay muchos usuarios",
+    "query": "el color del botón en hover no cumple contraste AA, dame uno que sí",
     "should_trigger": false
   },
   {
@@ -72,11 +72,11 @@
     "should_trigger": false
   },
   {
-    "query": "explícame qué hace este useEffect que pide los datos del usuario",
+    "query": "el carrusel pide las imágenes tres veces, mira la pestaña de red y dime por qué",
     "should_trigger": false
   },
   {
-    "query": "configura playwright para probar el checkout de punta a punta",
+    "query": "ponle transiciones entre diapositivas a este pptx, algo discreto",
     "should_trigger": false
   }
 ]

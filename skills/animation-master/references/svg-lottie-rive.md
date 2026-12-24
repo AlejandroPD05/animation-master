@@ -149,20 +149,21 @@ RuntimeLoader.setWasmUrl('/vendor/rive.wasm');                          // copia
 
 export function mountRive(canvas, { src, stateMachine }) {
   let loaded = false;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  const calm = () => { const f = r.viewModelInstance?.boolean('reducedMotion'); if (f) f.value = reduce.matches; };   // propiedad creada en el editor
   const r = new Rive({
     canvas, src, stateMachine, autoplay: true, autoBind: true, enableSettling: true,
     layout: new Layout({ fit: Fit.Contain }),
     onLoad: () => {
       loaded = true;
       r.resizeDrawingSurfaceToCanvas();
-      const flag = r.viewModelInstance?.boolean('reducedMotion');       // propiedad creada en el editor
-      if (flag) flag.value = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      calm(); reduce.addEventListener('change', calm);
     },
     onLoadError: () => canvas.dispatchEvent(new CustomEvent('rive-fallback')),   // deja el póster
   });
   const ro = new ResizeObserver(() => { if (loaded) r.resizeDrawingSurfaceToCanvas(); });
   ro.observe(canvas);
-  return () => { ro.disconnect(); r.cleanup(); r.deleteRiveRenderer(); };
+  return () => { ro.disconnect(); reduce.removeEventListener('change', calm); r.cleanup(); r.deleteRiveRenderer(); };
 }
 ```
 

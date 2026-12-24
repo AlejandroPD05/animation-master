@@ -13,7 +13,7 @@ Nombra por función, no por valor. `--motion-fast` obliga a preguntarse «¿ráp
 ```css
 :root {
   /* duración */
-  --motion-respond: 120ms;   /* pulsar, marcar, hover */
+  --motion-respond: 120ms;   /* soltar, marcar, hover; al bajar, 0 ms */
   --motion-reveal: 200ms;    /* menús, tooltips, avisos */
   --motion-move: 320ms;      /* paneles, cambios de posición */
   --motion-tell: 800ms;      /* solo narrativa */
@@ -60,7 +60,7 @@ Un sistema útil responde a preguntas de uso. Documenta de seis a diez, cada uno
 | Cambia de sitio | `move` + `travel`; solo si el recorrido ayuda a seguirlo |
 | Entra en una lista | La nueva se distingue; las demás se apartan |
 | Se elimina | Se va antes de que el hueco se cierre, o a la vez |
-| Espera | Nada antes de 300 ms; después, indicador; progreso real si se conoce |
+| Espera | Nada antes de 200 ms; después, indicador; progreso real si se conoce |
 | Error | Color y texto primero; el movimiento, si lo hay, una vez |
 | Momento de marca | Uno por flujo, documentado como excepción |
 

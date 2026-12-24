@@ -104,8 +104,10 @@ import { ViewTransition, startTransition } from 'react';
 ```
 ```css
 @media (prefers-reduced-motion: reduce) {
-  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+  ::view-transition-group(*) { animation: none !important; }
+  ::view-transition-old(*) { animation: fade-out 90ms linear both !important; } ::view-transition-new(*) { animation: fade-in 140ms linear both !important; }
 }
+@keyframes fade-out { to { opacity: 0; } } @keyframes fade-in { from { opacity: 0; } }
 ```
 
 - Solo actúa con `startTransition`, Suspense o `useDeferredValue`. Con `setState` normal no pasa nada.
@@ -135,7 +137,11 @@ useGSAP(() => {
 
 ```js
 // <Transition :css="false" @enter="enter" @leave="leave" @enter-cancelled="stop" @leave-cancelled="stop">
-const enter = (el, done) => gsap.fromTo(el, { autoAlpha: 0, y: 16 }, { autoAlpha: 1, y: 0, duration: 0.3, overwrite: true, onComplete: done });
+const enter = (el, done) => {
+  const o = +gsap.getProperty(el, 'opacity');
+  if (o === 0 || o === 1) gsap.set(el, { autoAlpha: 0, y: 16 });   // a medias (v-show): sigue desde donde está
+  gsap.to(el, { autoAlpha: 1, y: 0, duration: 0.3, overwrite: true, onComplete: done });
+};
 const leave = (el, done) => gsap.to(el, { autoAlpha: 0, y: -8, duration: 0.18, overwrite: true, onComplete: done });
 const stop = (el) => gsap.killTweensOf(el);
 ```
@@ -189,7 +195,7 @@ Medido en cinco cargas de página: ni un ScrollTrigger acumulado. `transition:pe
 
 ## Cómo comprobarlo
 
-Contra el servidor de desarrollo, desde la carpeta de la skill:
+Contra el servidor de desarrollo:
 
 ```bash
 node scripts/motion_probe.mjs track URL --load --sel "li:nth-child(1);li:nth-child(3)"   # la cascada existe

@@ -9,6 +9,7 @@
   · Velocidad en px/s, no duración: el ritmo es idéntico con 5 o con 50 elementos y en cualquier ancho.
   · El bucle no salta: se desplaza exactamente un grupo (incluido su hueco) y se clonan los que hagan falta.
   · Al señalar o enfocar, frena en vez de clavarse (rampa de playbackRate). Fuera de pantalla no trabaja.
+  · Solo para lo que no hace falta leer entero: lo que se consulta necesita además su lista quieta, aquí debajo.
   · Dura más de 5 s y empieza sola: lleva botón de pausa (WCAG 2.2.2). Con reduced motion es una fila que se desliza a mano.
 -->
 <style>
@@ -25,12 +26,14 @@
   .group li { padding: 1.1rem 1.6rem; font-size: clamp(1.5rem, 3.4vw, 2.75rem); white-space: nowrap; }
   .group li + li, .group[aria-hidden] li:first-child { border-left: 2px solid var(--cream); }
   .group a { color: inherit; text-decoration: none; } .group a:hover { text-decoration: underline; text-underline-offset: 0.2em; }
+  .all { padding-inline: clamp(1.25rem, 5vw, 4rem); } .all ul { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: .3rem 1.6rem; } .all a { color: inherit; display: inline-block; padding: .3rem 0; }
   .marquee.static { overflow-x: auto; scrollbar-color: var(--cream) transparent; }
 </style>
 </head>
 <body>
 <div class="intro"><h1>Hornos de barrio que abren esta noche</h1><button id="toggle" type="button">Pausar</button></div>
 <section class="marquee" id="marquee" aria-label="Hornos abiertos"><div class="track"><ul class="group"><li><a href="#1">Horno San Onofre</a></li><li><a href="#2">La Tahona de Vera</a></li><li><a href="#3">Pan de Tres</a></li><li><a href="#4">Obrador Ibarra</a></li><li><a href="#5">Masa Lenta</a></li></ul></div></section>
+<nav class="all" aria-label="Todos los hornos"><ul><li><a href="#1">Horno San Onofre</a>, hasta las 23:00</li><li><a href="#2">La Tahona de Vera</a>, hasta las 0:30</li><li><a href="#3">Pan de Tres</a>, hasta las 2:00</li><li><a href="#4">Obrador Ibarra</a>, hasta las 23:30</li><li><a href="#5">Masa Lenta</a>, hasta la 1:00</li></ul></nav>
 <script type="module">
 const PX_PER_SECOND = 70;
 const track = marquee.firstElementChild, group = track.firstElementChild, reduce = matchMedia('(prefers-reduced-motion: reduce)');

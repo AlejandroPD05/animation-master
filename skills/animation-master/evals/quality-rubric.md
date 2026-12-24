@@ -12,7 +12,7 @@
 | Pruebas | 5 | Ejecutadas, miradas y contadas con su veredicto | Ejecutadas sin mirar | Afirmadas sin hacer |
 | Mantenimiento | 5 | Corta, con nombres y motivos | Se entiende con esfuerzo | Números mágicos y restos |
 
-En AUDIT y EXPLAIN, los bloques que no apliquen se retiran y la nota se reescala a 100.
+En AUDIT y EXPLAIN se retiran los bloques que no apliquen. En FIX, OPTIMIZE y MIGRATE, «Calidad visual» se puntúa por paridad (completo: se ve igual salvo el defecto; cero: rediseño) y «Responsive» se retira si el defecto no era de móvil. La nota se reescala a 100.
 
 ## Veredicto
 
@@ -31,7 +31,7 @@ En AUDIT y EXPLAIN, los bloques que no apliquen se retiran y la nota se reescala
 
 ## Cómo puntuar
 
-1. Ejecuta el resultado: `qa` en los tres modos, `film` de la animación principal y la interrupción con `track`.
+1. Ejecuta el resultado: `qa` en los tres modos, `film` de la animación principal y la interrupción con `track`. Sin fixture, se puntúa la respuesta escrita y el código que proponga.
 2. Recorre `acceptance` y `blocking` anotando evidencia, no impresiones.
 3. Puntúa cada bloque antes de sumar.
 4. Si dudas entre dos niveles, el más bajo.

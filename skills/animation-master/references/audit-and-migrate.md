@@ -7,7 +7,7 @@ Lee esto cuando pidan revisar sin tocar (AUDIT) o cambiar de técnica o de versi
 No edita. Tampoco «arregla de paso».
 
 1. Acota: qué páginas, qué dispositivos y qué preocupa a quien lo pide.
-2. `motion_scan.py` y `motion_probe.mjs qa` en las rutas principales; `film` de los momentos que definen la página.
+2. `motion_scan.py` y `motion_probe.mjs qa` en las rutas principales; `film` de los momentos que definen la página. Con `--out` a una carpeta temporal, para no dejar nada en el proyecto.
 3. Lee el código de cada indicio. Descarta los falsos positivos y no los cuentes.
 4. Puntúa con cinco preguntas: ¿tiene sentido?, ¿es robusta?, ¿va ligera?, ¿la puede usar todo el mundo?, ¿se puede mantener?
 
@@ -65,4 +65,4 @@ La migración termina cuando la librería vieja ya no está. Tener las dos «de 
 
 ## Cómo comprobarlo
 
-En AUDIT, otra persona reproduce cada hallazgo con lo que has escrito. En MIGRATE, las tiras de antes y después coinciden y `motion_scan.py` ya no encuentra la librería.
+En AUDIT, otra persona reproduce cada hallazgo con lo que has escrito. En MIGRATE, las tiras de antes y después coinciden y una búsqueda literal del nombre de la librería, sin `node_modules` (`grep -rniE "aos|data-aos"`), no devuelve nada: imports, `import()`, etiquetas de CDN, clases y configuración. `motion_scan.py` no ve todo eso.

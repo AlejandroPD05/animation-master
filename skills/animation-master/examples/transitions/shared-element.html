@@ -71,13 +71,16 @@ function render(id) { const s = find(id); app.innerHTML = s ? views.seed(s) : vi
 const seedNode = (id) => app.querySelector(find(id) && app.querySelector('.page') ? '.page .seed' : `[data-id="${id}"] .seed`);
 
 /** Cambia el DOM con transición si se puede; sin ella el resultado final es idéntico. */
+let latest;
 async function swap(update, shared) {
   if (!document.startViewTransition || document.hidden) { update(); return; }
+  app.querySelectorAll('.seed').forEach((n) => { n.style.viewTransitionName = ''; }); document.documentElement.classList.toggle('filtering', !shared);
   const name = (n, v) => { if (n) n.style.viewTransitionName = v; };
   const before = shared && seedNode(shared); if (!reduce.matches) name(before, 'seed');
-  const t = document.startViewTransition(() => { update(); if (!reduce.matches && shared) name(seedNode(shared), 'seed'); });
+  const t = latest = document.startViewTransition(() => { update(); if (!reduce.matches && shared) name(seedNode(shared), 'seed'); });
   t.ready.catch(() => {});                                         // rechaza si se salta: es normal, no un error
-  await t.finished.catch(() => {}); if (shared) name(seedNode(shared), '');
+  await t.finished.catch(() => {}); if (t !== latest) return;       // interrumpida: limpiar ahora borraría los nombres de la siguiente
+  document.documentElement.classList.remove('filtering'); if (shared) name(seedNode(shared), '');
 }
 let here = location.hash.slice(1), scrollList = 0; render(here);
 addEventListener('hashchange', async (e) => {
@@ -88,9 +91,7 @@ addEventListener('hashchange', async (e) => {
 });
 app.addEventListener('click', async (e) => {
   const b = e.target.closest('[data-use]'); if (!b) return; use = b.dataset.use;
-  document.documentElement.classList.add('filtering');
   await swap(() => { app.querySelectorAll('[data-use]').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); app.querySelectorAll('li[data-id]').forEach((li) => { li.hidden = use !== 'todas' && find(li.dataset.id).use !== use; }); });
-  document.documentElement.classList.remove('filtering');
 });
 </script>
 </body>

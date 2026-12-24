@@ -34,8 +34,8 @@
 <main>
   <h1>Etapa 14: Cangas, Lagos de Covadonga</h1>
   <svg viewBox="0 0 1000 380" role="img" aria-label="Perfil de la etapa: dos puertos y final en alto a 1.134 metros"><path class="ghost"/><path class="road" pathLength="1"/>
-    <g class="peak" data-at="0.36"><line x1="330" y1="150" x2="330" y2="112"/><path class="flag" d="M330 112h30l-9 9 9 9h-30z"/><text x="330" y="100" text-anchor="middle">Mirador del Fito, 1ª</text></g>
-    <g class="peak" data-at="0.955"><line x1="962" y1="42" x2="962" y2="14"/><path class="flag" d="M962 14h30l-9 9 9 9h-30z"/><text x="962" y="4" text-anchor="end">Lagos, especial</text></g>
+    <g class="peak" data-at="0.307"><line x1="330" y1="150" x2="330" y2="112"/><path class="flag" d="M330 112h30l-9 9 9 9h-30z"/><text x="330" y="100" text-anchor="middle">Mirador del Fito, 1ª</text></g>
+    <g class="peak" data-at="1"><line x1="962" y1="42" x2="962" y2="14"/><path class="flag" d="M962 14h30l-9 9 9 9h-30z"/><text x="962" y="4" text-anchor="end">Lagos, especial</text></g>
     <g class="rider"><circle r="10"/></g></svg>
   <div class="panel"><button id="play" type="button">Reproducir</button><input id="seek" type="range" min="0" max="1000" value="0" aria-label="Kilómetro de la etapa"><output id="km" for="seek">km 0</output></div>
 </main>
@@ -44,7 +44,7 @@ const D = 'M20 330 L120 322 L180 300 L240 236 L330 150 L400 250 L470 316 L600 32
 document.querySelectorAll('.ghost, .road').forEach((p) => p.setAttribute('d', D));
 const rider = document.querySelector('.rider'), road = document.querySelector('.road'); rider.style.offsetPath = `path("${D}")`;
 const DURATION = 5200, KM = 178, reduce = matchMedia('(prefers-reduced-motion: reduce)');
-const pace = CSS.supports('transition-timing-function', 'linear(0, 1)') ? 'linear(0, 0.12 9%, 0.36 41%, 0.52 50%, 0.66 60%, 0.8 71%, 0.88 88%, 1)' : 'linear';
+const pace = CSS.supports('transition-timing-function', 'linear(0, 1)') ? 'linear(0, 0.134 9%, 0.307 36%, 0.485 46%, 0.73 60%, 0.875 82%, 0.906 84%, 1)' : 'linear';
 const opts = { duration: DURATION, easing: pace, fill: 'both' };
 const anims = [road.animate({ strokeDashoffset: [1, 0] }, opts), rider.animate({ offsetDistance: ['0%', '100%'] }, opts)];
 const master = anims[0]; anims.forEach((a) => a.pause());

@@ -20,20 +20,20 @@ Lee esto cuando haya que decidir qué se mueve y por qué: CREATE y ENHANCE de v
 
 - **Orden.** Lo primero que se mueve es lo primero que se lee. Un título que llega después de su botón está mal ordenado aunque las curvas sean perfectas.
 - **Contraste de velocidad.** Una secuencia con todos los tiempos iguales suena a metrónomo. Alterna algo rápido, algo lento y una pausa.
-- **Solape.** El siguiente gesto empieza cuando el anterior ha recorrido el 60 u 80 %, no cuando termina. Esperar al final alarga y trocea.
+- **Solape.** El siguiente gesto empieza cuando el anterior ha hecho el 60 u 80 % de su recorrido, no de su duración: con una curva de llegada fuerte eso es el primer 20 o 30 % del tiempo; con una de ida y vuelta, algo más de la mitad. Esperar al final alarga y trocea.
 - **Peso.** Lo grande arranca y frena despacio y recorre poco; lo pequeño es rápido. Los objetos rígidos no rebotan.
 - **Dirección con sentido.** Se entra desde donde está el origen (el botón que abrió, el lado de la navegación) y se sale por el mismo sitio.
-- **Quietud.** Es lo que hace visible lo demás. Tras el momento principal, deja al menos un segundo sin nada moviéndose.
+- **Quietud.** Es lo que hace visible lo demás. Tras el momento principal, deja al menos un segundo sin nada moviéndose. Con scroll, la pausa es distancia: reserva media pantalla con la figura terminada antes de soltarla.
 - **Final.** Las curvas largas se juzgan en el último 20 %. Si el ojo ya ha dado la animación por acabada y aún se mueve, sobra tiempo.
 
 ## Tiempos de partida
 
-Son puntos de partida para ajustar mirando, no valores correctos. Más distancia o más superficie piden más tiempo; más frecuencia de uso pide menos.
+Para controles concretos manda la tabla de [microinteractions](microinteractions.md#duraciones-orientativas). Son puntos de partida para ajustar mirando, no valores correctos. Más distancia o más superficie piden más tiempo; más frecuencia de uso pide menos.
 
 | Gesto | Producto | Narrativa |
 |---|---|---|
-| Respuesta a pulsar | 80 a 120 ms | 100 a 160 ms |
-| Hover | 120 a 180 ms al entrar, algo más al salir | 150 a 300 ms |
+| Pulsar | 0 ms al bajar, 80 a 120 ms al soltar | 0 ms al bajar, 100 a 160 ms al soltar |
+| Hover | 120 a 180 ms al entrar | 150 a 300 ms |
 | Menú, tooltip, popover | 120 a 200 ms | 180 a 280 ms |
 | Modal, panel lateral | 200 a 320 ms, salida un 30 % más corta | 300 a 500 ms |
 | Entrada de una pieza | casi nunca | 500 a 1000 ms |

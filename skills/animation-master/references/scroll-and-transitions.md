@@ -24,7 +24,7 @@ Baseline desde el 27 de octubre de 2026 (Chrome 115, Safari 26, Firefox 159). «
 ```css
 @supports ((animation-timeline: view()) and (animation-range: entry)) {
   @media (prefers-reduced-motion: no-preference) {
-    .reveal { animation: rise linear both; animation-timeline: view(); animation-range: entry 0% entry 240px; }
+    .reveal { animation: rise linear both; animation-timeline: view(); animation-range: entry 0% entry min(100%, 240px); }
     @keyframes rise { from { opacity: 0; translate: 0 24px; } }
   }
 }
@@ -33,7 +33,7 @@ Baseline desde el 27 de octubre de 2026 (Chrome 115, Safari 26, Firefox 159). «
 - **Orden.** El shorthand `animation` reinicia timeline y rango: escríbelo antes. Al revés, la animación vuelve a `DocumentTimeline` y se ejecuta una vez al cargar, sin error (medido).
 - **Fallback.** El estado oculto vive solo dentro de `@supports` y de `no-preference`. Fuera de ahí el contenido se ve.
 - **Rango en píxeles o en porcentaje.** `entry` al 100 % en un elemento más alto que la pantalla exige recorrer una pantalla entera. Con 240 px visibles de un bloque de 2200, `entry` iba por opacidad 0,33 y `entry 0% entry 240px` ya estaba en 1 (medido).
-- **Final de página.** Un rango que acaba en `cover 40%` puede no completarse en el último elemento: el pie se quedó en opacidad 0,53 (medido). Para lo último usa `entry`.
+- **Final de página.** Un rango que acaba en `cover 40%` puede no completarse en el último elemento: el pie se quedó en opacidad 0,53 (medido). Para lo último usa `entry` y no pidas más píxeles que su propia altura: `min(100%, 240px)`.
 - **Escena fija:** `view-timeline` en la sección alta y `animation-range: contain` en la pieza. Va de 0 a 1 justo mientras el `sticky` está pegado (medido).
 - **`timeline-scope`** hace falta solo si quien se anima no desciende de quien declara la timeline. Va en un ancestro común.
 - **Rangos dentro de `@keyframes`** (`entry 0% {}`): Firefox estable no los admite. Usa dos animaciones con `animation-range: entry, exit`.
@@ -113,7 +113,7 @@ async function swap(update, types = []) {
 }
 ```
 
-- **La lógica va en el callback.** Se ejecuta siempre, también si la transición se salta. Pero `ready` puede rechazar antes de que haya corrido (medido): para lo que sigue, `updateCallbackDone`; para limpiar nombres, `finished`.
+- **La lógica va en el callback.** Se ejecuta siempre, también si la transición se salta. Pero `ready` puede rechazar antes de que haya corrido (medido): para lo que sigue, `updateCallbackDone`; para limpiar nombres, `finished`, y solo si sigue siendo la última transición: al interrumpirla se resuelve antes de que la siguiente capture.
 - **Nombres únicos.** Dos elementos renderizados con el mismo `view-transition-name` anulan toda la transición con `InvalidStateError`. Pon el nombre al elemento pulsado justo antes y quítalo al terminar.
 - **`match-element`** (Chrome 137, Safari 18.4, Firefox 144) identifica el nodo: sirve para reordenar, no si el framework o `innerHTML` recrean los nodos.
 - **Tipos** para la dirección: `html:active-view-transition-type(forward)::view-transition-new(root) { ... }`.
@@ -170,10 +170,10 @@ addEventListener('pagereveal', (e) => mark(e.viewTransition, window.navigation?.
 
 ## Cómo comprobarlo
 ```bash
-node ../scripts/motion_probe.mjs qa page.html                                                  # contenido oculto, CLS, móvil y reduced
-node ../scripts/motion_probe.mjs perf page.html --do "scrollto:#scene;scroll:1500" --ms 1800   # layoutShift al cruzar la escena
-node ../scripts/motion_probe.mjs inventory page.html                                           # timeline: ViewTimeline, no "tiempo"
-node ../scripts/motion_probe.mjs film page.html --do "click:a.card" --ms 700                   # el elemento viaja, no parpadea
+node scripts/motion_probe.mjs qa page.html                                                  # contenido oculto, CLS, móvil y reduced
+node scripts/motion_probe.mjs perf page.html --do "scrollto:#scene;scroll:1500" --ms 1800   # layoutShift al cruzar la escena
+node scripts/motion_probe.mjs inventory page.html                                           # timeline: ViewTimeline, no "tiempo"
+node scripts/motion_probe.mjs film page.html --do "click:a.card" --ms 700                   # el elemento viaja, no parpadea
 ```
 
 Repite `qa` y `film` con `--browser firefox`. A mano: tecla Fin, ancla directa a mitad de página, Atrás y Adelante, y doble clic rápido en el enlace que lanza la transición.
