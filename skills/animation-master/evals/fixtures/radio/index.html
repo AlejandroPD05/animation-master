@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Radio Barrio, programación</title>
+<style>
+  :root { --bg: #fdf0d9; --ink: #26150c; --mark: #d6451f; } * { box-sizing: border-box; margin: 0; } body { background: var(--bg); color: var(--ink); font: 17px/1.5 "Trebuchet MS", sans-serif; padding: 2rem; }
+  h1 { font-size: 2.25rem; margin-bottom: 1.5rem; } .show { border-top: 2px solid var(--ink); padding: 1rem 0; } .show > button { all: unset; cursor: pointer; font-weight: 700; font-size: 1.25rem; width: 100%; } .show > button:focus-visible { outline: 3px solid var(--mark); }
+  .detail[hidden] { display: none; } .detail { padding-top: .75rem; max-width: 55ch; }
+</style>
+</head>
+<body>
+<h1>Esta tarde en Radio Barrio</h1>
+<div id="shows"></div>
+<script>
+  const SHOWS = [['17:00', 'La hora del patio', 'Vecinas del bloque 9 cuentan cómo consiguieron el ascensor. Con música pedida por teléfono.'], ['18:30', 'Discos prestados', 'Cada oyente trae un vinilo y explica por qué no piensa devolverlo.'], ['20:00', 'Se vende piano', 'Anuncios reales leídos muy despacio.']];
+  shows.innerHTML = SHOWS.map(([h, t, d], i) => `<div class="show"><button aria-expanded="false" aria-controls="d${i}">${h} ${t}</button><div class="detail" id="d${i}" hidden><p>${d}</p></div></div>`).join('');
+  shows.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; const d = document.getElementById(b.getAttribute('aria-controls')); const open = b.getAttribute('aria-expanded') === 'true'; b.setAttribute('aria-expanded', String(!open)); d.hidden = open; });
+</script>
+</body>
+</html>

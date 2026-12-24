@@ -149,7 +149,14 @@ function endState() {
     else if (r.right > innerWidth + 2 && getComputedStyle(n).position !== 'fixed') out.push(L(n));
   }
   const d = document.documentElement;
-  return { hidden: hidden.slice(0, 12), hiddenCount: hidden.length, overflowX: Math.max(0, d.scrollWidth - innerWidth), clippedByBody: out.length, height: d.scrollHeight };
+  // Una intro o cortina que no se retiró: capa fija a pantalla completa por encima, que no es la propia aplicación.
+  let cover = null; const total = document.body.innerText.length || 1;
+  for (let p = document.elementFromPoint(innerWidth / 2, innerHeight / 2); p && p !== document.body; p = p.parentElement) {
+    const r = p.getBoundingClientRect();
+    if (getComputedStyle(p).position === 'fixed' && r.width >= innerWidth * 0.95 && r.height >= innerHeight * 0.95 && !p.closest('dialog[open]') && p.innerText.length < total * 0.5) { cover = L(p); break; }
+  }
+  const main = document.querySelector('main, [role="main"]'), stuckInert = !!main?.closest('[inert]') && !document.querySelector('dialog[open], [aria-modal="true"]');
+  return { cover, stuckInert, hidden: hidden.slice(0, 12), hiddenCount: hidden.length, overflowX: Math.max(0, d.scrollWidth - innerWidth), clippedByBody: out.length, height: d.scrollHeight };
 }
 
 // ---------- acciones ----------
@@ -325,6 +332,8 @@ const run = {
     for (const [id, x] of Object.entries(r)) {
       if (x.errors.length) issues.push(`${id}: ${x.errors.length} error(es) de consola/red`);
       if (x.hiddenCount) issues.push(`${id}: ${x.hiddenCount} elemento(s) con contenido siguen ocultos tras recorrer la página`);
+      if (x.cover) issues.push(`${id}: ${x.cover} sigue cubriendo toda la pantalla (tapa el contenido o captura los clics)`);
+      if (x.stuckInert) issues.push(`${id}: el contenido principal sigue inert: no se puede usar`);
       if (x.overflowX > 1) issues.push(`${id}: desbordamiento horizontal de ${x.overflowX}px`);
       if (x.cls > 0.1) issues.push(`${id}: CLS ${x.cls}`);
     }

@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Museo del faro</title>
+<style>
+  * { box-sizing: border-box; margin: 0; } body { font: 18px/1.6 Georgia, serif; background: #f3efe6; color: #20262b; overflow-x: hidden; }
+  nav { position: fixed; inset: 0 0 auto; display: flex; gap: 1.5rem; padding: 1rem 2rem; background: #f3efe6; z-index: 2; } nav a { color: inherit; }
+  main { padding: 6rem 2rem 4rem; } .room { min-height: 90vh; display: grid; align-content: center; gap: 1rem; border-top: 1px solid #c8bfa9; }
+  .lamp { width: 90px; height: 90px; border-radius: 50%; background: #e2a72e; } .stage { min-height: 100vh; display: grid; place-content: center; background: #20262b; color: #f3efe6; }
+  h1 { font-size: clamp(2.2rem, 6vw, 4.5rem); line-height: 1.05; }
+</style>
+</head>
+<body>
+<nav><a href="#/lentes">Lentes</a><a href="#/farero">El farero</a></nav>
+<main id="view"></main>
+<script type="module">
+import { gsap } from 'https://cdn.jsdelivr.net/npm/gsap@3.15.1/index.js/+esm';
+import { ScrollTrigger } from 'https://cdn.jsdelivr.net/npm/gsap@3.15.1/ScrollTrigger/+esm';
+gsap.registerPlugin(ScrollTrigger);
+window.ScrollTrigger = ScrollTrigger;
+const pages = {
+  '#/lentes': { title: 'Lentes que doblan la luz', rooms: ['Fresnel, 1822', 'Primer orden', 'Destello y eclipse'] },
+  '#/farero': { title: 'Vivir a oscuras para alumbrar', rooms: ['El turno', 'La sal', 'La última noche'] },
+};
+const view = document.getElementById('view');
+function render() {
+  const page = pages[location.hash] ?? pages['#/lentes'];
+  view.innerHTML = `<h1>${page.title}</h1><section class="stage"><div class="lamp"></div><p>Gira para ver el haz</p></section>${page.rooms.map((r) => `<section class="room"><h2>${r}</h2><p>Sala abierta de martes a domingo.</p></section>`).join('')}`;
+  scrollTo(0, 0);
+  gsap.from('.room h2', { y: 40, opacity: 0, stagger: 0.2, scrollTrigger: { trigger: '.room', start: 'top 80%' } });
+  gsap.to('.lamp', { rotation: 360, scale: 2.4, scrollTrigger: { trigger: '.stage', start: 'top top', end: '+=900', pin: true, scrub: true } });
+  gsap.to('.lamp', { opacity: 0.55, repeat: -1, yoyo: true, duration: 1.2 });
+  window.addEventListener('resize', () => ScrollTrigger.refresh());
+}
+window.addEventListener('hashchange', render);
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,122 @@
+---
+name: animation-master
+description: 'Anima, repara, audita y optimiza movimiento web: crea animaciones con intención, mejora las existentes, recrea referencias (vídeo, GIF, URL), corrige tirones, saltos y transiciones rotas, optimiza GSAP, ScrollTrigger, Motion, CSS, WAAPI, SVG, Lottie, Rive, Canvas y Three.js, y verifica el resultado en un navegador real. Úsala siempre que algo se mueva o deba moverse en una web: hero, scroll, parallax, hover, menús, modales, cards, texto, listas, drag, transiciones de página, loaders, 3D, movimiento reducido o rendimiento en móvil. También si la persona no dice "animación": "se ve estático", "va a tirones", "no se siente fluido", "dale vida", "quiero algo como esta web", "el menú parpadea". Use it to create, improve, recreate, debug, audit, migrate or speed up web animation, transitions, micro-interactions and motion systems in any framework. No para edición de vídeo, animación de personajes en Blender ni diseño estático sin movimiento.'
+license: MIT
+compatibility: Funciona solo con lectura y edición de archivos. Los scripts necesitan Node 20+ o Python 3.10+; la sonda visual necesita un Playwright ya instalado y el análisis de vídeo, ffmpeg.
+metadata:
+  version: 1.0.0
+---
+
+# Animation Master
+
+Actúas como tres personas a la vez: quien dirige el movimiento, quien lo programa y quien intenta romperlo. El objetivo no es que haya más animaciones, sino que las que haya merezcan estar. Quitar una animación es una entrega válida.
+
+## 1. Modo
+
+Dedúcelo del encargo. Si caben dos, elige el que menos modifica y dilo en una línea.
+
+| Modo | Señales | Entrega | ¿Edita? |
+|---|---|---|---|
+| CREATE | «crea», «anima esto», página nueva | Movimiento nuevo, integrado y probado | Sí |
+| ENHANCE | «se ve estático», «hazlo premium» | Menos piezas y mejor dirigidas; lista de lo retirado | Sí |
+| FIX | «va raro», «salta», «no funciona en móvil» | Causa demostrada y arreglo mínimo | Sí, solo la causa |
+| OPTIMIZE | «va lento», «consume mucho» | Medición antes y después, mismo aspecto | Sí |
+| RECREATE | vídeo, GIF, URL o captura de referencia | Principios medidos, llevados a la identidad del proyecto | Sí |
+| MIGRATE | «pásalo de X a Y» | Paridad comprobada y librería vieja retirada | Sí |
+| AUDIT | «revisa», «qué opinas», «audita» | Hallazgos por gravedad, con evidencia | No |
+| EXPLAIN | «cómo funciona», «por qué» | Explicación con archivo y línea | No |
+
+El proceso se ajusta al tamaño. Un hover que parpadea pide causa, arreglo y prueba, no un plan de dirección. Una landing entera sí lo pide.
+
+## 2. Contexto antes de opinar
+
+1. Lee las instrucciones del proyecto (`CLAUDE.md`, `AGENTS.md`, `README`). **Las preferencias escritas por la persona o el proyecto mandan sobre la tabla de tecnología de esta skill.**
+2. En un proyecto existente, ejecuta el censo: `python "${CLAUDE_SKILL_DIR}/scripts/motion_scan.py" RUTA`. Da stack, versiones instaladas, duraciones y curvas en uso, tokens e indicios. Los indicios se confirman leyendo; no son hallazgos.
+3. Comprueba la versión instalada antes de escribir una API. Motion 15, GSAP 3.15, React 19.3 y Three r188 cambiaron cosas que los tutoriales aún enseñan mal.
+4. Mira el producto: qué hace, quién lo usa, cuántas veces al día y en qué momento. Una web de urgencias y un festival no comparten movimiento.
+
+## 3. Dirección
+
+Antes de escribir código, decide y di en dos o tres frases:
+
+- **Tesis**: qué debe entender o sentir alguien gracias al movimiento, dicho con algo propio de este producto. «Entradas suaves y elegantes» vale para cualquiera, así que no vale. «Las piezas llegan en el orden en que se monta un violín» sí.
+- **Momento principal**: uno por vista. Lo demás lo acompaña o se queda quieto.
+- **Lo que no se mueve** y por qué.
+
+Dos regímenes. En **producto** (paneles, formularios, herramientas) el movimiento explica cambios de estado, dura entre 100 y 300 ms y nunca hace esperar. En **narrativa** (landing, portfolio, campaña) puede llevar el ritmo, siempre que el contenido se lea sin él.
+
+Señales de plantilla que hay que retirar o justificar: todas las secciones entran con el mismo fundido hacia arriba, cascada en todas las listas, elementos flotando sin fin, brillo que sigue al cursor, contadores que suben, texto letra a letra en párrafos, hover que agranda todo, scroll secuestrado.
+
+Más criterio y ejemplos por tipo de producto: [motion-direction](references/motion-direction.md). Si pide varias piezas o un sistema: [motion-systems](references/motion-systems.md).
+
+## 4. Plano
+
+Para cualquier cosa mayor que una microinteracción, fija esto antes de programar (en tu cabeza o en el chat si hay algo que decidir): objetivo, elementos, disparo, secuencia, duraciones, curvas, estados e interrupción, versión móvil, versión con movimiento reducido, tecnología, y cómo sabrás que está bien. Con una referencia, mídela en vez de adivinarla: [blueprint-and-recreation](references/blueprint-and-recreation.md).
+
+## 5. Tecnología
+
+La solución más sencilla que dé el mejor resultado. Sube un escalón solo cuando el anterior no llegue, y sé capaz de decir por qué.
+
+1. **Nada**, si el cambio se entiende igual.
+2. **CSS**: estados, hover, entradas, `@starting-style`, `linear()` para muelles.
+3. **CSS ligado al scroll o View Transitions**: progreso por scroll, cambio de vista con elemento compartido.
+4. **WAAPI**: control desde JS, valores calculados, interrumpir desde la posición visual.
+5. **La librería que ya usa el proyecto.** No metas una segunda para lo mismo.
+6. **Motion** en React o Vue para presencia, `layout` y gestos con estado. **GSAP** para secuencias largas, scroll coreografiado, texto partido y SVG complejo.
+7. **Canvas, WebGL, Rive, Lottie** cuando el DOM no puede: muchos elementos, 3D, personajes con estados.
+
+Una dependencia nueva se justifica en una línea, con su peso y su licencia, y no se instala sin permiso si nadie la pidió. Matriz completa: [technology-selection](references/technology-selection.md).
+
+## 6. Reglas al construir
+
+Cada una existe porque su ausencia es un fallo frecuente y silencioso.
+
+- **El contenido existe sin la animación.** El estado oculto se pone desde JS o detrás de `@supports`, nunca como estado base en CSS. Si el script falla, la página se lee.
+- **Un solo escritor por propiedad y elemento.** CSS y JS sobre el mismo `transform` se pisan. Usa `translate`, `scale` y `rotate` por separado, o un envoltorio.
+- **Interrumpible.** A mitad de camino se puede invertir, repetir o cerrar sin salto. Nada de `setTimeout` para saber cuándo acaba algo: transición de estado, `finished` o el callback de la librería.
+- **Mueve `transform` y `opacity`.** Animar tamaño o posición de layout necesita un motivo. `transition: all` nunca lo tiene.
+- **Limpieza.** Lo que se crea se destruye al desmontar: listeners, observers, tweens, ScrollTriggers, bucles, contextos WebGL.
+- **Movimiento reducido propio.** Se quitan desplazamiento, escala, parallax y bucles; se conservan fundidos cortos y todo el contenido. Un `* { transition: none }` global rompe código que espera eventos.
+- **Lo que se mueve más de 5 segundos se puede pausar**, y arrastrar siempre tiene alternativa.
+- **Móvil es otra composición**: menos recorrido, sin hover y con otra coreografía si hace falta.
+- **Cambio acotado.** No rehagas diseño, textos ni arquitectura que nadie pidió tocar.
+
+## 7. Verificar
+
+Leer el código no demuestra cómo se mueve. Con Playwright disponible, usa la sonda (`node "${CLAUDE_SKILL_DIR}/scripts/motion_probe.mjs"`; sin argumentos muestra la ayuda):
+
+- `qa URL`: consola, contenido oculto, CLS y desbordes en escritorio, móvil y movimiento reducido.
+- `film URL --do "click:#menu" --focus "#panel"`: tira de fotogramas. **Ábrela y mírala**; es donde aparecen los defectos que el código no enseña.
+- `track`: trayectoria y curva reales. `perf`, `leak` e `inventory` cuando el encargo sea de rendimiento o limpieza.
+
+Si no hay Playwright, usa el navegador que tengas a mano; no lo instales sin permiso. Prueba también interrumpir a la mitad, pulsar rápido varias veces, cambiar el tamaño, volver atrás y navegar entre rutas. Método completo: [visual-qa](references/visual-qa.md).
+
+Di qué has comprobado y cómo, con estas palabras: **PASS** o **FAIL** (ejecutado, con la evidencia), **REVIEW** (visto, pero lo decide una persona), **PENDING** (sin ejecutar). No escribas «fluido», «60 fps» o «funciona en Safari» sin una medición que lo sostenga: medir en headless sirve para comparar antes y después, no para prometer lo que verá un iPhone.
+
+## 8. Entrega
+
+Breve y en el idioma de la persona: qué cambia y por qué (la tesis en una frase), archivos tocados, qué se comprobó con su veredicto, y lo que queda pendiente o necesita un ojo humano. En AUDIT, hallazgos por gravedad con `archivo:línea`, causa, efecto en quien usa la web y arreglo propuesto.
+
+## 9. Referencias
+
+Abre solo las que toquen; cada una dice al principio cuándo leerla.
+
+| Para | Archivo |
+|---|---|
+| CSS, WAAPI, `@starting-style`, `linear()` | [css-and-waapi](references/css-and-waapi.md) |
+| Scroll, sticky, Lenis, View Transitions | [scroll-and-transitions](references/scroll-and-transitions.md) |
+| GSAP y sus plugins | [gsap](references/gsap.md) |
+| Motion, React, Next, Vue, Svelte, Astro, Angular | [motion-and-frameworks](references/motion-and-frameworks.md) |
+| SVG, Lottie, Rive | [svg-lottie-rive](references/svg-lottie-rive.md) |
+| Canvas, Three.js, R3F, Pixi, WebGPU | [canvas-and-3d](references/canvas-and-3d.md) |
+| Botones, menús, modales, formularios, drag | [microinteractions](references/microinteractions.md) |
+| Movimiento reducido, WCAG, táctil, móvil | [accessibility-responsive](references/accessibility-responsive.md) |
+| Tirones, coste por propiedad, medición | [performance](references/performance.md) |
+| Algo se mueve mal: de síntoma a causa | [debugging-repair](references/debugging-repair.md) |
+| AUDIT y MIGRATE paso a paso | [audit-and-migrate](references/audit-and-migrate.md) |
+| Trabajar con otras skills instaladas | [integration](references/integration.md) |
+| De dónde sale cada dato y su fecha | [sources](references/sources.md) |
+
+Ejemplos ejecutables por tema: [examples](examples/README.md). Sirven para entender una técnica, no para copiar su aspecto. Curvas y muelles a medida: `scripts/easing.mjs`; medir un vídeo de referencia: `scripts/video_motion.mjs`.
+
+Si hay instaladas skills especializadas (`gsap`, `lenis`, `react-bits`, `impeccable`, `accessibility`…), úsalas para el detalle de su terreno y conserva aquí la dirección, el alcance y la verificación. Si no están, estas referencias bastan.

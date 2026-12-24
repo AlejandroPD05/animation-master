@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flota, turno de noche</title>
+<style>
+  * { box-sizing: border-box; margin: 0; } body { font: 15px/1.45 "Segoe UI", system-ui, sans-serif; background: #f5f6f7; color: #1b2329; padding: 1.5rem; }
+  h1 { font-size: 1.5rem; margin-bottom: 1rem; animation: drop 1.2s cubic-bezier(.68, -.55, .27, 1.55); }
+  .kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-bottom: 1.5rem; }
+  .kpi { background: #fff; border-radius: 10px; padding: 1rem; animation: rise .9s ease both, float 4s ease-in-out infinite 1s; transition: all .5s; }
+  .kpi:nth-child(2) { animation-delay: .3s, 1.3s; } .kpi:nth-child(3) { animation-delay: .6s, 1.6s; } .kpi:hover { transform: scale(1.08) rotate(1deg); box-shadow: 0 20px 50px #0004; }
+  .kpi b { font-size: 2rem; } table { width: 100%; border-collapse: collapse; background: #fff; } td, th { text-align: left; padding: .7rem 1rem; border-bottom: 1px solid #e3e7ea; }
+  tbody tr { animation: rise .8s ease both; transition: all .4s; } tbody tr:hover { transform: scale(1.02); background: #eaf3ff; }
+  .late { animation: blink 1s infinite; color: #b3261e; } button { font: inherit; min-height: 40px; padding: 0 1rem; margin-bottom: 1rem; }
+  @keyframes drop { from { transform: translateY(-80px); opacity: 0; } } @keyframes rise { from { transform: translateY(40px); opacity: 0; } }
+  @keyframes float { 50% { transform: translateY(-8px); } } @keyframes blink { 50% { opacity: .2; } }
+</style>
+</head>
+<body>
+<h1>Flota, turno de noche</h1>
+<div class="kpis"><div class="kpi"><b data-n="42">0</b><p>en ruta</p></div><div class="kpi"><b data-n="3">0</b><p>con retraso</p></div><div class="kpi"><b data-n="118">0</b><p>entregas hechas</p></div></div>
+<button id="sort">Ordenar por retraso</button>
+<table><thead><tr><th>Furgón</th><th>Zona</th><th>Retraso</th></tr></thead><tbody id="rows"></tbody></table>
+<script>
+  let data = [['F-07', 'Getafe', 0], ['F-12', 'Leganés', 22], ['F-19', 'Vallecas', 4], ['F-23', 'Alcorcón', 0], ['F-31', 'Parla', 41], ['F-40', 'Móstoles', 9]];
+  const draw = () => { rows.innerHTML = data.map(([a, b, c], i) => `<tr style="animation-delay:${i * 0.15}s"><td>${a}</td><td>${b}</td><td class="${c > 20 ? 'late' : ''}">${c} min</td></tr>`).join(''); };
+  draw(); setInterval(draw, 15000);
+  sort.onclick = () => { data = [...data].sort((x, y) => y[2] - x[2]); draw(); };
+  document.querySelectorAll('[data-n]').forEach((el) => { let n = 0; const id = setInterval(() => { n += Math.ceil(el.dataset.n / 60); if (n >= el.dataset.n) { n = el.dataset.n; clearInterval(id); } el.textContent = n; }, 30); });
+</script>
+</body>
+</html>

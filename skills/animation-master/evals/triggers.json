@@ -1,0 +1,82 @@
+[
+  {
+    "query": "mi landing se ve estática, dale vida al hero sin pasarte, es para un estudio de arquitectura",
+    "should_trigger": true
+  },
+  {
+    "query": "el menú lateral pega un salto raro si lo cierro antes de que acabe de abrirse, está en src/components/Drawer.tsx",
+    "should_trigger": true
+  },
+  {
+    "query": "quiero algo como el vídeo que te paso, fíjate cómo entran las fotos (ref/intro.mp4) y hazlo en mi portfolio",
+    "should_trigger": true
+  },
+  {
+    "query": "scroll on the pricing page feels janky on my pixel 6a, can you find out why? we use gsap scrolltrigger",
+    "should_trigger": true
+  },
+  {
+    "query": "revisa todas las transiciones de la app y dime cuáles sobran, no toques código",
+    "should_trigger": true
+  },
+  {
+    "query": "pasa las animaciones de framer motion v10 a la versión nueva y quita lo que sobre",
+    "should_trigger": true
+  },
+  {
+    "query": "cuando filtro la lista los elementos aparecen y desaparecen de golpe, no se siente fluido",
+    "should_trigger": true
+  },
+  {
+    "query": "necesito definir duraciones y easings para todo el design system",
+    "should_trigger": true
+  },
+  {
+    "query": "one of our users has vestibular issues, make the site respect her settings without killing every fade",
+    "should_trigger": true
+  },
+  {
+    "query": "haz que el logo svg se dibuje al cargar y luego se quede quieto",
+    "should_trigger": true
+  },
+  {
+    "query": "edita este vídeo mp4 y córtale los primeros 10 segundos",
+    "should_trigger": false
+  },
+  {
+    "query": "anima este personaje en blender con un ciclo de caminar",
+    "should_trigger": false
+  },
+  {
+    "query": "write a legal summary of the motion to dismiss in this pdf",
+    "should_trigger": false
+  },
+  {
+    "query": "crea un gráfico de barras con las ventas trimestrales del csv",
+    "should_trigger": false
+  },
+  {
+    "query": "el build de vite tarda 4 minutos, ¿cómo lo bajo?",
+    "should_trigger": false
+  },
+  {
+    "query": "cambia la tipografía y los colores de la landing, el resto está bien",
+    "should_trigger": false
+  },
+  {
+    "query": "mi endpoint de express responde lento cuando hay muchos usuarios",
+    "should_trigger": false
+  },
+  {
+    "query": "hazme un sprite de pixel art de un dinosaurio de 16 fotogramas",
+    "should_trigger": false
+  },
+  {
+    "query": "explícame qué hace este useEffect que pide los datos del usuario",
+    "should_trigger": false
+  },
+  {
+    "query": "configura playwright para probar el checkout de punta a punta",
+    "should_trigger": false
+  }
+]
