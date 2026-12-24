@@ -26,6 +26,20 @@ Lee esto cuando haya que decidir qué se mueve y por qué: CREATE y ENHANCE de v
 - **Quietud.** Es lo que hace visible lo demás. Tras el momento principal, deja al menos un segundo sin nada moviéndose. Con scroll, la pausa es distancia: reserva media pantalla con la figura terminada antes de soltarla.
 - **Final.** Las curvas largas se juzgan en el último 20 %. Si el ojo ya ha dado la animación por acabada y aún se mueve, sobra tiempo.
 
+## La escena antes que el gesto
+
+Cuando piden carácter en una portada o una campaña, el fallo habitual no es pasarse: es un gesto pequeño y correcto sobre una imagen que sigue siendo plana. Antes de programar, mira la página quieta y arregla lo que el movimiento no puede tapar.
+
+- **Suelo y horizonte.** Lo que flota en un fondo liso no pesa. Apóyalo en algo: una superficie, una sombra de contacto, un cambio de luz.
+- **Escala.** El protagonista ocupa sitio, sangra por un borde o invade el del texto. Si cabe entero con aire por los cuatro lados, seguramente es pequeño.
+- **Profundidad.** Fondo, figura y primer plano, cada uno a su velocidad. Dos planos ya bastan para que un gesto tenga espacio.
+- **Consecuencias.** Lo que ocurre afecta a lo de alrededor: si algo se abre, sale luz; si algo cae, lo demás acusa el golpe. Un gesto sin consecuencias parece un botón. Son parte del mismo momento, no momentos nuevos.
+- **Arranque.** Algo reconocible pasa en los primeros 300 ms. Una apertura que guarda todo para el segundo dos se percibe como una página parada.
+- **Vida posterior.** Si la escena responde al scroll o al puntero, comprueba que el protagonista sigue en pantalla cuando responde.
+- **Móvil.** Reencuadra: otra posición, otro recorte, otro recorrido.
+
+Prueba: congela el último fotograma y ponlo junto a la página de partida. Si alguien no distingue cuál es la mejorada, falta escena. Después pasa la prueba contraria y retira lo que no cuente nada. El límite sigue siendo un solo momento, textos y marca intactos, y el presupuesto de rendimiento del móvil.
+
 ## Tiempos de partida
 
 Para controles concretos manda la tabla de [microinteractions](microinteractions.md#duraciones-orientativas). Son puntos de partida para ajustar mirando, no valores correctos. Más distancia o más superficie piden más tiempo; más frecuencia de uso pide menos.

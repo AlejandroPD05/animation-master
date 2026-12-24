@@ -60,6 +60,8 @@ Recorre la referencia en este orden y anota solo lo que cambie la réplica:
 
 Se conservan los principios: orden, ritmo, peso, relación entre capas. Se cambian contenido, forma, color, tipografía y recursos, que son los del proyecto. No se copian código, imágenes, fuentes ni marca de la referencia. Si la persona pide una copia exacta de algo ajeno, recrea el comportamiento con recursos propios y dilo.
 
+Si un gesto lo hace una pieza que el proyecto no tiene (un sello, una mancha de color), dáselo a algo que ya esté en la página: el borde, el fondo, un dato. Añadir una pieza que se queda para siempre es diseño nuevo: proponlo en la entrega y no lo dejes puesto.
+
 Si la referencia hace algo mal (secuestra el scroll, marea, no se lee en móvil), la réplica lo corrige y la entrega lo menciona.
 
 ### 5. Comparar

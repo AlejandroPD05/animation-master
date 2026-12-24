@@ -40,7 +40,7 @@ El proceso se ajusta al tamaño. Un hover que parpadea pide causa, arreglo y pru
 Antes de escribir código, decide y di en dos o tres frases:
 
 - **Tesis**: qué debe entender o sentir alguien gracias al movimiento, dicho con algo propio de este producto. «Entradas suaves y elegantes» vale para cualquiera, así que no vale. «Las piezas llegan en el orden en que se monta un violín» sí. Piensa tres y descarta las que servirían a la competencia.
-- **Momento principal**: uno por vista. Lo demás lo acompaña o se queda quieto.
+- **Momento principal**: uno por vista. Lo demás lo acompaña o se queda quieto. Uno no significa pequeño: ocupa la escena, empieza en los primeros 300 ms y deja la página mejor compuesta que antes.
 - **Lo que no se mueve** y por qué.
 
 Dos regímenes. En **producto** (paneles, formularios, herramientas) el movimiento explica cambios de estado, dura entre 80 y 320 ms y nunca hace esperar. En **narrativa** (landing, portfolio, campaña) puede llevar el ritmo, siempre que el contenido se lea sin él.
@@ -78,8 +78,8 @@ Cada una existe porque su ausencia es un fallo frecuente y silencioso.
 - **Limpieza.** Lo que se crea se destruye al desmontar: listeners, observers, tweens, ScrollTriggers, bucles, contextos WebGL.
 - **Movimiento reducido propio.** Se quitan desplazamiento, escala, parallax y bucles; se conservan fundidos cortos y todo el contenido. Un `* { transition: none }` global rompe código que espera eventos.
 - **Lo que se mueve más de 5 segundos se puede pausar**, y arrastrar siempre tiene alternativa.
-- **Móvil es otra composición**: menos recorrido, sin hover y con otra coreografía si hace falta.
-- **Cambio acotado.** No rehagas diseño, textos ni arquitectura que nadie pidió tocar.
+- **Móvil es otra composición**, no la de escritorio encogida: decide encuadre, escala y recorrido para esa pantalla, y sin hover.
+- **Cambio acotado.** No rehagas diseño, textos ni arquitectura que nadie pidió tocar. En FIX, OPTIMIZE, MIGRATE y RECREATE tampoco añadas dibujos que se queden: proponlos. En CREATE y ENHANCE de narrativa, si piden carácter, el decorado (cielo, suelo, luz, profundidad, escala) sí es tuyo: la contención va en el número de gestos, no en la ambición de la escena. Di qué has recompuesto.
 
 ## 7. Verificar
 
