@@ -15,7 +15,6 @@ const bad = (() => {                                           // Los fallos son
 const good = (() => {                                          // Un estado y una transición: siempre sale de donde está.
   const root = document.querySelector('.good');
   const el = root.querySelector('.drawer');
-  el.style.translate = '0px';                                  // Chromium 161 se salta aquí la primera transición tras cargar; un estilo en línea previo lo evita (medido)
   return { root, el, set: (open) => root.classList.toggle('open', open) };
 })();
 

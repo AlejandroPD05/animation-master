@@ -22,7 +22,7 @@ Lee esto cuando vayas a comprobar movimiento o a afirmar algo sobre su resultado
 1. `P qa URL` y abre las capturas que deja.
 2. `P film URL --load --ms 2500` para la entrada; `P film URL --do "…" --focus "SEL"` para cada interacción importante. **Abre la imagen.** Si la página cuenta algo con el scroll, `P film URL --do "scroll:700;wait:150;scroll:700;wait:150;scroll:700" --frames 16`, y otra vez con `--viewport 390x844`: `--load` no enseña nada de eso y `qa` no detecta una figura que llega tarde.
 3. Interrupción: `P track URL --do "click:X;wait:100;click:X" --sel "PANEL"`. `jumps` debe estar vacío y el estado final ser el de la última orden. `toggles` lista cuándo aparece o desaparece la caja (`display`, `popover`, `dialog`): un «desaparece» tras la última apertura es el fallo.
-4. Pulsaciones rápidas: `--do "click:X;click:X;click:X;click:X;click:X"`.
+4. La primera vez cuenta aparte: prueba la interacción nada más cargar y otra vez después. Pulsaciones rápidas: `--do "click:X;click:X;click:X;click:X;click:X"`.
 5. Móvil: los mismos pasos con `--viewport 390x844`.
 6. Movimiento reducido: `--reduced`. Comprueba contenido y estado final, no solo que haya menos movimiento.
 7. Si crea objetos o hay rutas: `P leak`.

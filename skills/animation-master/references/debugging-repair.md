@@ -43,6 +43,7 @@ Ejemplo completo con seis fallos y sus mediciones: [diagnosis](../examples/repai
 |---|---|---|
 | De `display: none` a visible sin transición | No hay valor de partida | `@starting-style`, o forzar un estilo calculado entre los dos |
 | La clase se pone y se quita en el mismo turno | El navegador agrupa los cambios | Lee `getComputedStyle(el).opacity` (o la propiedad que animes) entre los dos cambios, encadena dos `requestAnimationFrame` (uno solo no basta) o usa WAAPI |
+| Solo falla la primera transición tras cargar, y las siguientes van bien | Fuente con `<link rel="preload">` ya lista en el primer pintado. Medido en Chromium 161 con una página mínima; en Firefox 162 no ocurre | Quita el `preload` y mira si vuelve. Si lo necesitas: `el.style.transition = 'none'; el.offsetWidth; el.style.transition = ''` antes del primer cambio, o WAAPI. Leer el estilo sin cambiar nada no basta |
 | `animation-timeline` no hace nada | El atajo `animation` va después y lo reinicia | `animation-timeline` siempre al final |
 | `view()` no avanza | Un ancestro con `overflow: hidden` es ahora el contenedor | `overflow: clip` |
 | Un reveal no aparece en móvil | `threshold` mayor de lo que cabe en pantalla | Umbral 0 y `rootMargin` |
