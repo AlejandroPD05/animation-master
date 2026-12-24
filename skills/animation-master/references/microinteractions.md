@@ -51,21 +51,19 @@ async function runAction(btn, task, texts) {
 }
 ```
 
-- El ancho no cambia entre estados: apila las etiquetas en la misma celda de grid.
 - El error tiene su propio estado, con texto y reintento. Con interfaz optimista, diseña también la vuelta atrás: el elemento regresa a su sitio y se explica por qué.
-- No finjas progreso. Si no conoces el porcentaje, usa un indicador indeterminado.
+- El ancho no cambia entre estados: apila las etiquetas en la misma celda de grid. No finjas progreso: si no conoces el porcentaje, usa un indicador indeterminado.
 
 ## Hover
 
-- Dentro de `@media (hover: hover)`, con señal equivalente en `:focus-visible`.
-- Mueve un hijo, no la superficie que detecta el puntero. Si la tarjeta sube bajo el cursor, el borde inferior entra y sale en bucle.
+- Dentro de `@media (hover: hover)`, con señal equivalente en `:focus-visible`. Mueve un hijo, no la superficie que detecta el puntero. Si la tarjeta sube bajo el cursor, el borde inferior entra y sale en bucle.
 - Un gesto propio del objeto dice más que elevar todas las tarjetas igual. Si el mismo elemento recibe además una animación por JavaScript, reparte propiedades: `translate` para el hover y `scale` para la confirmación.
 
 ## Menús, tooltips y paneles
 
 **Menú.** `transform-origin` apunta al control que lo abrió, también cuando se abre hacia arriba. No animes cada opción en cascada: retrasa la que se busca.
 
-**Tooltip.** Retardo de 300-500 ms al entrar con ratón, 0 al enfocar con teclado, 0 al pasar de un control a su vecino con el tooltip ya abierto. La salida no espera. Nada imprescindible puede vivir solo ahí.
+**Tooltip.** Retardo de 300-500 ms al entrar con ratón, 0 al enfocar con teclado, 0 al pasar de un control a su vecino con el tooltip ya abierto. La salida deja un margen corto para llevar el puntero hasta él, y Escape lo cierra. Nada imprescindible puede vivir solo ahí.
 
 **Panel que se abre y se cierra deprisa.** Un solo atributo y transiciones de CSS, que retoman desde el valor visual actual. `visibility` con retardo sustituye al temporizador que ocultaba el panel ya reabierto.
 
@@ -114,8 +112,7 @@ life.finished
   .then(() => toast.remove(), () => {});             // cancel() rechaza la promesa
 ```
 
-- El contenedor con `role="status"` existe antes del primer aviso.
-- Los errores y los avisos con una acción no caducan solos. Al irse uno, los demás cierran el hueco como en [Listas](#listas).
+- El contenedor con `role="status"` existe antes del primer aviso. Los errores y los avisos con una acción no caducan solos. Al irse uno, los demás cierran el hueco como en [Listas](#listas).
 
 ## Acordeones
 
@@ -133,10 +130,9 @@ life.finished
 
 ## Formularios y errores
 
-- Valida al salir del campo o al enviar, no en cada tecla. El mensaje se corrige en cuanto el valor es válido.
+- Valida al salir del campo o al enviar, no en cada tecla. El mensaje se corrige en cuanto el valor es válido. Reserva su alto o acepta el salto; no animes la altura de todo el formulario.
 - El error es texto, `aria-invalid` y `aria-describedby`. La sacudida es opcional: una vez, 6-8 px, menos de 300 ms, y se elimina con movimiento reducido.
 - Al enviar con errores, el foco va al primer campo inválido sin esperar a ninguna animación. Un éxito que cambia de pantalla no se retrasa con una celebración.
-- Reserva el alto del mensaje o acepta el salto; no animes la altura de todo el formulario.
 
 ## Listas
 
@@ -177,8 +173,7 @@ Dos borrados separados por 60 ms no produjeron saltos en `track`. La cascada de 
 ## Contadores y skeletons
 
 - Un contador solo se anima si el cambio es la noticia. `font-variant-numeric: tabular-nums`, menos de un segundo, y el valor real en el DOM desde el principio para lectores y buscadores. Nunca partas de 0 en un precio o un saldo.
-- El skeleton ocupa lo mismo que el contenido final; si no, solo adelanta el salto. Muéstralo tras unos 200 ms de espera.
-- El brillo se hace desplazando un pseudoelemento con `transform`; mover `background-position` repinta. Con movimiento reducido, bloque estático. El contenido lo sustituye con un fundido corto, sin cascada.
+- El skeleton ocupa lo mismo que el contenido final; si no, solo adelanta el salto. Muéstralo tras unos 200 ms de espera. El brillo se hace desplazando un pseudoelemento con `transform`; mover `background-position` repinta. Con movimiento reducido, bloque estático. El contenido lo sustituye con un fundido corto, sin cascada.
 
 ## Trampas
 

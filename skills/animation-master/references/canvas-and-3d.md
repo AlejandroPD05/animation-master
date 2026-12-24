@@ -155,7 +155,7 @@ function Turntable({ angle, reduce }) {
 
 ## Carga
 
-1. El póster (AVIF o SVG con el mismo encuadre) va en el HTML con tamaño reservado. Es el LCP y también el respaldo sin WebGL, sin red o tras un error.
+1. El póster (AVIF o SVG con el mismo encuadre) va en el HTML con tamaño reservado. Es el LCP y también el respaldo sin WebGL, sin red o tras un error. Chrome está retirando el paso automático a SwiftShader, así que sin GPU el contexto puede ser `null`.
 2. Importa la librería con `import()` al acercarse a la vista o tras la carga, nunca bloqueando el titular.
 3. Compila con `compileAsync`, pinta un fotograma y solo entonces oculta el póster. Si algo falla, el póster se queda.
 4. Con movimiento reducido, muestra la escena en su pose final. Descárgala solo si explorarla sigue siendo útil.
@@ -194,7 +194,7 @@ node scripts/motion_probe.mjs perf <url> --cpu 4 --ms 3000 --do "drag:#stage,200
 node scripts/motion_probe.mjs leak <url> --do "click:#abrir-visor; wait:600; click:#cerrar-visor; wait:300" --repeat 10
 ```
 
-- `perf` mide el hilo principal, no la GPU ni un móvil real. En headless, WebGL puede ir por software y alargar los intervalos: compara antes y después, no los tomes como FPS. `inventory` y `track` no ven lo que hay dentro del canvas: usa `film --focus "canvas"`.
+- `perf` mide el hilo principal, no la GPU ni un móvil real. El headless por defecto ejecuta WebGL en CPU con SwiftShader (medido): compara antes y después, no lo tomes como FPS. `inventory` y `track` no ven lo que hay dentro del canvas: usa `film --focus "canvas"`.
 - Reposo: guarda un contador de renders en `stage.dataset.frames` y confirma que no crece durante un segundo sin tocar, ni con el canvas fuera de vista.
 - Memoria: `renderer.info.memory` debe volver al valor base tras N montajes. No tiene por qué ser cero: con `MeshStandardMaterial` queda una textura interna (medido en r188). Con WebGPU, `memory.total` da bytes.
 - Fallos: fuerza `renderer.forceContextLoss()` y `renderer.forceContextRestore()` y mira que la escena vuelva. Repite con WebGL desactivado o la CDN bloqueada: deben quedar el póster, el texto y los controles útiles. El resto del método está en [visual-qa.md](visual-qa.md).
