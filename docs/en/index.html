@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Animation Master: a web animation skill for Claude Code</title>
+<meta name="description" content="Free skill for coding agents that creates, repairs and audits web animation, and checks it frame by frame in a real browser before calling it done.">
+<link rel="canonical" href="https://alejandropd05.github.io/animation-master/en/">
+<link rel="alternate" hreflang="es" href="https://alejandropd05.github.io/animation-master/">
+<link rel="alternate" hreflang="en" href="https://alejandropd05.github.io/animation-master/en/">
+<link rel="alternate" hreflang="x-default" href="https://alejandropd05.github.io/animation-master/en/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Animation Master">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Move it well, or leave it still">
+<meta property="og:description" content="A Claude Code skill that directs, builds, repairs and verifies web animation.">
+<meta property="og:url" content="https://alejandropd05.github.io/animation-master/en/">
+<meta property="og:image" content="https://alejandropd05.github.io/animation-master/assets/og-en.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Exposure sheet tracing two menus: one jumps, the other does not">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#e9eff1">
+<link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+<link rel="preload" href="../assets/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/site.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "SoftwareSourceCode", "name": "Animation Master", "description": "Free skill for coding agents that creates, repairs and audits web animation, and checks it frame by frame in a real browser before calling it done.", "url": "https://alejandropd05.github.io/animation-master/en/", "codeRepository": "https://github.com/AlejandroPD05/animation-master", "license": "https://opensource.org/license/mit", "version": "1.0.0", "inLanguage": "en", "programmingLanguage": ["JavaScript", "Python"], "runtimePlatform": "Claude Code", "author": {"@type": "Person", "name": "AlejandroPD05", "url": "https://github.com/AlejandroPD05"}}, {"@type": "FAQPage", "inLanguage": "en", "mainEntity": [{"@type": "Question", "name": "Which technologies does it cover?", "acceptedAnswer": {"@type": "Answer", "text": "CSS, the Web Animations API, View Transitions, GSAP, Motion, SVG, Lottie, Rive, Canvas, Three.js and Pixi, on plain pages or with React, Next, Vue, Svelte, Astro and Angular. It starts with the simplest option that gets the result and respects the library you already use."}}, {"@type": "Question", "name": "Does it only work in Spanish?", "acceptedAnswer": {"@type": "Answer", "text": "No. The instructions are written in Spanish, but the agent understands them just the same and replies in your language."}}, {"@type": "Question", "name": "Does it guarantee 60 frames per second?", "acceptedAnswer": {"@type": "Answer", "text": "No, and it will not say so either. It measures in your machine's browser to compare before and after. Whatever it could not check, such as a real iPhone, is handed over marked as pending."}}, {"@type": "Question", "name": "Does it get along with other skills?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. If you have skills for GSAP, Lenis or accessibility, it uses them for the details and never modifies them. Whatever your CLAUDE.md says overrides its recommendations."}}, {"@type": "Question", "name": "How much does it cost?", "acceptedAnswer": {"@type": "Answer", "text": "Nothing. It is open source under the MIT licence. The libraries it recommends have their own: GSAP, for example, is free but not MIT."}}]}]}</script>
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <a class="brand" href="./">Animation Master</a>
+  <nav aria-label="Main">
+    <a href="#modos">What it does</a>
+    <a href="#caso">A case</a>
+    <a href="#instalar">Install</a>
+    <a href="https://github.com/AlejandroPD05/animation-master">GitHub</a>
+    <a href="../" hreflang="es" lang="es">Español</a>
+  </nav>
+</header>
+
+<main id="main">
+<section class="hero">
+  <div class="say">
+    <h1>Move it well, or leave it still</h1>
+    <p class="lead">Animation Master is a skill for Claude Code and other agents. It directs, builds and repairs web animation, and looks at the result frame by frame before calling it done.</p>
+    <p class="cta"><a class="btn" href="#instalar">Install the skill</a> <a class="quiet" href="https://github.com/AlejandroPD05/animation-master">See the code</a></p>
+  </div>
+
+  <div class="sheet" id="demo">
+    <div class="sheet-head">
+      <p id="demo-desc">Two menus that look identical. Press them quickly.</p>
+      <div class="keys">
+        <button type="button" class="btn" id="toggle">Open and close</button>
+        <button type="button" class="btn line" id="triple">Three quick presses</button>
+      </div>
+    </div>
+    <div class="pair" role="group" aria-describedby="demo-desc">
+      <figure class="take bad">
+        <figcaption>With two very common bugs</figcaption>
+        <div class="stage" aria-hidden="true"><div class="under"></div><div class="drawer"><b>Menu</b><b>Bookings</b><b>Find us</b></div></div>
+        <canvas class="trace" aria-hidden="true"></canvas>
+        <p class="verdict" aria-live="polite"></p>
+      </figure>
+      <figure class="take good">
+        <figcaption>Repaired</figcaption>
+        <div class="stage" aria-hidden="true"><div class="under"></div><div class="drawer"><b>Menu</b><b>Bookings</b><b>Find us</b></div></div>
+        <canvas class="trace" aria-hidden="true"></canvas>
+        <p class="verdict" aria-live="polite"></p>
+      </figure>
+    </div>
+    <p class="sheet-foot">Each mark is where the menu's edge really was in one frame of your browser. Time runs downward.</p>
+  </div>
+</section>
+<section class="modes" id="modos">
+  <div class="intro">
+    <h2>First it decides what deserves to move</h2>
+    <p>You talk to it as you would to a person and it works out the mode. Removing an animation is a valid delivery too.</p>
+  </div>
+  <div class="scroller" tabindex="0" role="region" aria-label="Working modes">
+  <table>
+    <thead><tr><th scope="col">Mode</th><th scope="col">When you say</th><th scope="col">You get</th><th scope="col">Edits files</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Create</th><td>“Animate this hero”</td><td>An idea that belongs to your product, built and tested</td><td>Yes</td></tr>
+      <tr><th scope="row">Enhance</th><td>“It looks like a template”</td><td>Fewer pieces, better directed, and a list of what was removed</td><td>Yes</td></tr>
+      <tr><th scope="row">Fix</th><td>“Sometimes it closes by itself”</td><td>The proven cause and the smallest fix</td><td>Only the cause</td></tr>
+      <tr><th scope="row">Optimise</th><td>“It stutters on my phone”</td><td>Before and after measurements, same look</td><td>Yes</td></tr>
+      <tr><th scope="row">Recreate</th><td>“Like in this video”</td><td>Measured timing and curves, in your own identity</td><td>Yes</td></tr>
+      <tr><th scope="row">Migrate</th><td>“Drop this library”</td><td>Same behaviour without the dependency</td><td>Yes</td></tr>
+      <tr><th scope="row">Audit</th><td>“Review the motion”</td><td>Findings by severity, with file and line</td><td>No</td></tr>
+      <tr><th scope="row">Explain</th><td>“Why does it flicker?”</td><td>The explanation, on your own code</td><td>No</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+
+<section class="install" id="instalar">
+  <h2>Install</h2>
+  <div class="ways">
+    <div>
+      <h3>As a Claude Code plugin</h3>
+      <div class="cmd"><pre><code>/plugin marketplace add AlejandroPD05/animation-master
+/plugin install animation-master@animation-master</code></pre><button type="button" class="copy">Copy</button></div>
+      <p>Type both lines in Claude Code, one at a time.</p>
+    </div>
+    <div>
+      <h3>By copying the folder</h3>
+      <div class="cmd"><pre><code>git clone --depth 1 https://github.com/AlejandroPD05/animation-master
+mkdir -p ~/.claude/skills
+cp -r animation-master/skills/animation-master ~/.claude/skills/</code></pre><button type="button" class="copy">Copy</button></div>
+      <p>Works with any agent that reads Agent Skills: change the target folder to the one it uses.</p>
+    </div>
+  </div>
+  <p class="needs">Nothing else to install. With Node 20 and a Playwright you already have, it also checks its own work in the browser; with ffmpeg, it measures reference videos.</p>
+</section>
+
+<section class="asks">
+  <h2>Requests to start with</h2>
+  <ul>
+    <li><p>Review all the motion on this site and improve it. Remove what is not needed before adding anything.</p><button type="button" class="copy">Copy</button></li>
+    <li><p>Design the opening of our home page. One memorable moment that comes from what we do. Tell me the idea before you build it.</p><button type="button" class="copy">Copy</button></li>
+    <li><p>Recreate the motion in this video in our projects section. Measure timing and curves, and use our identity.</p><button type="button" class="copy">Copy</button></li>
+    <li><p>The menu jumps if I close it before it finishes opening. Find the cause without redesigning anything.</p><button type="button" class="copy">Copy</button></li>
+    <li><p>Scrolling stutters and we use GSAP. Measure, find the cause and show me the numbers before and after.</p><button type="button" class="copy">Copy</button></li>
+    <li><p>Audit the motion on the site against prefers-reduced-motion and WCAG. Do not touch the code.</p><button type="button" class="copy">Copy</button></li>
+  </ul>
+</section>
+
+<section class="faq">
+  <h2>Questions</h2>
+  <div class="qs">
+    <details><summary>Which technologies does it cover?</summary><div><p>CSS, the Web Animations API, View Transitions, GSAP, Motion, SVG, Lottie, Rive, Canvas, Three.js and Pixi, on plain pages or with React, Next, Vue, Svelte, Astro and Angular. It starts with the simplest option that gets the result and respects the library you already use.</p></div></details>
+    <details><summary>Does it only work in Spanish?</summary><div><p>No. The instructions are written in Spanish, but the agent understands them just the same and replies in your language.</p></div></details>
+    <details><summary>Does it guarantee 60 frames per second?</summary><div><p>No, and it will not say so either. It measures in your machine's browser to compare before and after. Whatever it could not check, such as a real iPhone, is handed over marked as pending.</p></div></details>
+    <details><summary>Does it get along with other skills?</summary><div><p>Yes. If you have skills for GSAP, Lenis or accessibility, it uses them for the details and never modifies them. Whatever your CLAUDE.md says overrides its recommendations.</p></div></details>
+    <details><summary>How much does it cost?</summary><div><p>Nothing. It is open source under the MIT licence. The libraries it recommends have their own: GSAP, for example, is free but not MIT.</p></div></details>
+  </div>
+</section>
+
+</main>
+
+<footer class="end">
+  <p>Open source under the MIT licence. Made by <a href="https://github.com/AlejandroPD05">AlejandroPD05</a>.</p>
+  <p>This page uses no cookies and no analytics.</p>
+</footer>
+<script type="module" src="../assets/site.js"></script>
+</body>
+</html>

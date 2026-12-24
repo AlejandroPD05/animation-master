@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://alejandropd05.github.io/animation-master/sitemap.xml

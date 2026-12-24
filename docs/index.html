@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Animation Master: skill de animación web para Claude Code</title>
+<meta name="description" content="Skill gratuita para agentes de código que crea, repara y audita animaciones web, y las mira fotograma a fotograma en un navegador real antes de darlas por buenas.">
+<link rel="canonical" href="https://alejandropd05.github.io/animation-master/">
+<link rel="alternate" hreflang="es" href="https://alejandropd05.github.io/animation-master/">
+<link rel="alternate" hreflang="en" href="https://alejandropd05.github.io/animation-master/en/">
+<link rel="alternate" hreflang="x-default" href="https://alejandropd05.github.io/animation-master/en/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Animation Master">
+<meta property="og:locale" content="es_ES">
+<meta property="og:title" content="Que se mueva bien, o que no se mueva">
+<meta property="og:description" content="Skill para Claude Code que dirige, programa, repara y comprueba animación web.">
+<meta property="og:url" content="https://alejandropd05.github.io/animation-master/">
+<meta property="og:image" content="https://alejandropd05.github.io/animation-master/assets/og-es.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Hoja de exposición con el recorrido de dos menús: uno salta y el otro no">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#e9eff1">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/site.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "SoftwareSourceCode", "name": "Animation Master", "description": "Skill gratuita para agentes de código que crea, repara y audita animaciones web, y las mira fotograma a fotograma en un navegador real antes de darlas por buenas.", "url": "https://alejandropd05.github.io/animation-master/", "codeRepository": "https://github.com/AlejandroPD05/animation-master", "license": "https://opensource.org/license/mit", "version": "1.0.0", "inLanguage": "es", "programmingLanguage": ["JavaScript", "Python"], "runtimePlatform": "Claude Code", "author": {"@type": "Person", "name": "AlejandroPD05", "url": "https://github.com/AlejandroPD05"}}, {"@type": "FAQPage", "inLanguage": "es", "mainEntity": [{"@type": "Question", "name": "¿Con qué tecnologías trabaja?", "acceptedAnswer": {"@type": "Answer", "text": "CSS, Web Animations API, View Transitions, GSAP, Motion, SVG, Lottie, Rive, Canvas, Three.js y Pixi, en páginas sin framework o con React, Next, Vue, Svelte, Astro y Angular. Empieza por lo más sencillo que dé el resultado y respeta la librería que ya uses."}}, {"@type": "Question", "name": "¿Funciona solo en español?", "acceptedAnswer": {"@type": "Answer", "text": "No. Las instrucciones están escritas en español, pero el agente las entiende igual y te responde en tu idioma."}}, {"@type": "Question", "name": "¿Garantiza 60 fotogramas por segundo?", "acceptedAnswer": {"@type": "Answer", "text": "No, y tampoco lo dirá. Mide en el navegador de tu equipo para comparar antes y después. Lo que no ha podido comprobar, como un iPhone real, lo entrega marcado como pendiente."}}, {"@type": "Question", "name": "¿Se lleva bien con otras skills?", "acceptedAnswer": {"@type": "Answer", "text": "Sí. Si tienes skills de GSAP, Lenis o accesibilidad, las usa para el detalle y no las modifica. Lo que diga tu CLAUDE.md manda sobre sus recomendaciones."}}, {"@type": "Question", "name": "¿Cuánto cuesta?", "acceptedAnswer": {"@type": "Answer", "text": "Nada. Es código abierto con licencia MIT. Las librerías que recomienda tienen la suya: GSAP, por ejemplo, es gratuita pero no es MIT."}}]}]}</script>
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+<a class="skip" href="#main">Saltar al contenido</a>
+<header class="top">
+  <a class="brand" href="./">Animation Master</a>
+  <nav aria-label="Principal">
+    <a href="#modos">Qué hace</a>
+    <a href="#caso">Un caso</a>
+    <a href="#instalar">Instalar</a>
+    <a href="https://github.com/AlejandroPD05/animation-master">GitHub</a>
+    <a href="en/" hreflang="en" lang="en">English</a>
+  </nav>
+</header>
+
+<main id="main">
+<section class="hero">
+  <div class="say">
+    <h1>Que se mueva bien, o que no se mueva</h1>
+    <p class="lead">Animation Master es una skill para Claude Code y otros agentes. Dirige, programa y repara animación web, y mira el resultado fotograma a fotograma antes de darlo por bueno.</p>
+    <p class="cta"><a class="btn" href="#instalar">Instalar la skill</a> <a class="quiet" href="https://github.com/AlejandroPD05/animation-master">Ver el código</a></p>
+  </div>
+
+  <div class="sheet" id="demo">
+    <div class="sheet-head">
+      <p id="demo-desc">Dos menús idénticos a simple vista. Púlsalos deprisa.</p>
+      <div class="keys">
+        <button type="button" class="btn" id="toggle">Abrir y cerrar</button>
+        <button type="button" class="btn line" id="triple">Tres pulsaciones seguidas</button>
+      </div>
+    </div>
+    <div class="pair" role="group" aria-describedby="demo-desc">
+      <figure class="take bad">
+        <figcaption>Con dos fallos muy comunes</figcaption>
+        <div class="stage" aria-hidden="true"><div class="under"></div><div class="drawer"><b>Carta</b><b>Reservas</b><b>Llegar</b></div></div>
+        <canvas class="trace" aria-hidden="true"></canvas>
+        <p class="verdict" aria-live="polite"></p>
+      </figure>
+      <figure class="take good">
+        <figcaption>Reparado</figcaption>
+        <div class="stage" aria-hidden="true"><div class="under"></div><div class="drawer"><b>Carta</b><b>Reservas</b><b>Llegar</b></div></div>
+        <canvas class="trace" aria-hidden="true"></canvas>
+        <p class="verdict" aria-live="polite"></p>
+      </figure>
+    </div>
+    <p class="sheet-foot">Cada marca es la posición real del borde del menú en un fotograma de tu navegador. El tiempo baja.</p>
+  </div>
+</section>
+<section class="modes" id="modos">
+  <div class="intro">
+    <h2>Primero decide qué merece moverse</h2>
+    <p>Le hablas como a una persona y deduce el modo. Quitar una animación también es una entrega válida.</p>
+  </div>
+  <div class="scroller" tabindex="0" role="region" aria-label="Modos de trabajo">
+  <table>
+    <thead><tr><th scope="col">Modo</th><th scope="col">Si dices</th><th scope="col">Recibes</th><th scope="col">Toca archivos</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Crear</th><td>«Anima esta portada»</td><td>Una idea propia del producto, programada y probada</td><td>Sí</td></tr>
+      <tr><th scope="row">Mejorar</th><td>«Se ve de plantilla»</td><td>Menos piezas, mejor dirigidas, y la lista de lo retirado</td><td>Sí</td></tr>
+      <tr><th scope="row">Reparar</th><td>«A veces se cierra solo»</td><td>La causa demostrada y el arreglo mínimo</td><td>Solo la causa</td></tr>
+      <tr><th scope="row">Optimizar</th><td>«Va a tirones en el móvil»</td><td>Medidas antes y después, con el mismo aspecto</td><td>Sí</td></tr>
+      <tr><th scope="row">Recrear</th><td>«Como en este vídeo»</td><td>Tiempos y curvas medidos, con tu identidad</td><td>Sí</td></tr>
+      <tr><th scope="row">Migrar</th><td>«Quita esta librería»</td><td>Mismo comportamiento sin la dependencia</td><td>Sí</td></tr>
+      <tr><th scope="row">Auditar</th><td>«Revisa el movimiento»</td><td>Hallazgos por gravedad, con archivo y línea</td><td>No</td></tr>
+      <tr><th scope="row">Explicar</th><td>«¿Por qué parpadea?»</td><td>La explicación, sobre tu código</td><td>No</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+
+<section class="install" id="instalar">
+  <h2>Instalar</h2>
+  <div class="ways">
+    <div>
+      <h3>Como plugin de Claude Code</h3>
+      <div class="cmd"><pre><code>/plugin marketplace add AlejandroPD05/animation-master
+/plugin install animation-master@animation-master</code></pre><button type="button" class="copy">Copiar</button></div>
+      <p>Escribe las dos líneas en Claude Code, de una en una.</p>
+    </div>
+    <div>
+      <h3>Copiando la carpeta</h3>
+      <div class="cmd"><pre><code>git clone --depth 1 https://github.com/AlejandroPD05/animation-master
+mkdir -p ~/.claude/skills
+cp -r animation-master/skills/animation-master ~/.claude/skills/</code></pre><button type="button" class="copy">Copiar</button></div>
+      <p>Sirve para cualquier agente que lea Agent Skills: cambia la carpeta de destino por la suya.</p>
+    </div>
+  </div>
+  <p class="needs">No necesita instalar nada más. Con Node 20 y un Playwright que ya tengas, además se mira a sí misma en el navegador; con ffmpeg, mide vídeos de referencia.</p>
+</section>
+
+<section class="asks">
+  <h2>Encargos para empezar</h2>
+  <ul>
+    <li><p>Revisa todo el movimiento de esta web y mejóralo. Quita lo que sobre antes de añadir nada.</p><button type="button" class="copy">Copiar</button></li>
+    <li><p>Diseña la apertura de la portada. Un solo momento memorable que salga de lo que hacemos. Dime la idea antes de programarla.</p><button type="button" class="copy">Copiar</button></li>
+    <li><p>Recrea el movimiento de este vídeo en nuestra sección de proyectos. Mide tiempos y curvas, y usa nuestra identidad.</p><button type="button" class="copy">Copiar</button></li>
+    <li><p>El menú salta si lo cierro antes de que termine de abrirse. Encuentra la causa sin rediseñar nada.</p><button type="button" class="copy">Copiar</button></li>
+    <li><p>El scroll va a tirones y usamos GSAP. Mide, busca la causa y enséñame las cifras antes y después.</p><button type="button" class="copy">Copiar</button></li>
+    <li><p>Audita el movimiento de la web con prefers-reduced-motion y WCAG. No toques código.</p><button type="button" class="copy">Copiar</button></li>
+  </ul>
+</section>
+
+<section class="faq">
+  <h2>Preguntas</h2>
+  <div class="qs">
+    <details><summary>¿Con qué tecnologías trabaja?</summary><div><p>CSS, Web Animations API, View Transitions, GSAP, Motion, SVG, Lottie, Rive, Canvas, Three.js y Pixi, en páginas sin framework o con React, Next, Vue, Svelte, Astro y Angular. Empieza por lo más sencillo que dé el resultado y respeta la librería que ya uses.</p></div></details>
+    <details><summary>¿Funciona solo en español?</summary><div><p>No. Las instrucciones están escritas en español, pero el agente las entiende igual y te responde en tu idioma.</p></div></details>
+    <details><summary>¿Garantiza 60 fotogramas por segundo?</summary><div><p>No, y tampoco lo dirá. Mide en el navegador de tu equipo para comparar antes y después. Lo que no ha podido comprobar, como un iPhone real, lo entrega marcado como pendiente.</p></div></details>
+    <details><summary>¿Se lleva bien con otras skills?</summary><div><p>Sí. Si tienes skills de GSAP, Lenis o accesibilidad, las usa para el detalle y no las modifica. Lo que diga tu CLAUDE.md manda sobre sus recomendaciones.</p></div></details>
+    <details><summary>¿Cuánto cuesta?</summary><div><p>Nada. Es código abierto con licencia MIT. Las librerías que recomienda tienen la suya: GSAP, por ejemplo, es gratuita pero no es MIT.</p></div></details>
+  </div>
+</section>
+
+</main>
+
+<footer class="end">
+  <p>Código abierto con licencia MIT. Hecha por <a href="https://github.com/AlejandroPD05">AlejandroPD05</a>.</p>
+  <p>Esta página no usa cookies ni analítica.</p>
+</footer>
+<script type="module" src="assets/site.js"></script>
+</body>
+</html>

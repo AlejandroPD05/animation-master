@@ -1,0 +1,86 @@
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+const es = document.documentElement.lang === 'es';
+const css = getComputedStyle(document.documentElement), INK = css.getPropertyValue('--ink'), RULE = css.getPropertyValue('--rule-soft');
+const SPAN = 1300;                                             // ms que caben en la hoja
+
+/* ---------- Los dos menús ---------- */
+const bad = (() => {                                           // Los fallos son reales: origen fijo y un temporizador que nadie cancela.
+  const root = document.querySelector('.bad'), el = root.querySelector('.drawer'); el.hidden = true;
+  const run = (from, to) => el.animate([{ transform: from }, { transform: to }], { duration: calm.matches ? 0 : 320, easing: 'ease', fill: 'forwards' });
+  return { root, el, set(open) {
+    if (open) { el.hidden = false; run('translateX(-101%)', 'none'); }
+    else { run('none', 'translateX(-101%)'); setTimeout(() => { el.hidden = true; }, 420); }
+  } };
+})();
+const good = (() => {                                          // Un estado y una transición: siempre sale de donde está.
+  const root = document.querySelector('.good');
+  const el = root.querySelector('.drawer');
+  el.style.translate = '0px';                                  // Chromium 161 se salta aquí la primera transición tras cargar; un estilo en línea previo lo evita (medido)
+  return { root, el, set: (open) => root.classList.toggle('open', open) };
+})();
+
+/* ---------- La hoja: posición del borde en cada fotograma ---------- */
+const takes = [bad, good].map((t) => ({ ...t, stage: t.root.querySelector('.stage'), canvas: t.root.querySelector('canvas'), note: t.root.querySelector('.verdict'), marks: [], color: getComputedStyle(t.root).getPropertyValue('--c') }));
+let open = false, presses = [], t0 = 0, raf = 0, drawn = false;
+
+function edge(t) {
+  const s = t.stage.getBoundingClientRect(), hidden = t.el.hidden || getComputedStyle(t.el).visibility === 'hidden';
+  return hidden ? 0 : Math.min(1, Math.max(0, (t.el.getBoundingClientRect().right - s.left) / s.width));
+}
+const jumps = (marks) => marks.reduce((out, m, i) => {         // más de una quinta parte del ancho en un fotograma no es velocidad: es un corte
+  const p = marks[i - 1]; if (p && Math.abs(m.x - p.x) > 0.2 && m.t - p.t < 34) out.push(i); return out;
+}, []);
+function draw(t) {
+  const r = t.canvas.getBoundingClientRect(), d = Math.min(devicePixelRatio, 2), W = Math.round(r.width * d), H = Math.round(r.height * d);
+  if (t.canvas.width !== W || t.canvas.height !== H) { t.canvas.width = W; t.canvas.height = H; }
+  const c = t.canvas.getContext('2d'), y = (ms) => 6 + ms / SPAN * (r.height - 14);
+  c.setTransform(d, 0, 0, d, 0, 0); c.clearRect(0, 0, r.width, r.height);
+  c.lineWidth = 1;
+  for (let ms = 0, n = 0; ms <= SPAN; ms += 1000 / 24, n++) { c.strokeStyle = n % 6 ? RULE : '#a8d2e8'; c.beginPath(); c.moveTo(0, Math.round(y(ms)) + .5); c.lineTo(r.width, Math.round(y(ms)) + .5); c.stroke(); }
+  c.fillStyle = INK; for (const p of presses) { c.beginPath(); c.moveTo(r.width - 1, y(p) - 5); c.lineTo(r.width - 9, y(p)); c.lineTo(r.width - 1, y(p) + 5); c.fill(); }
+  const cut = new Set(jumps(t.marks));
+  t.marks.forEach((m, i) => {
+    const p = t.marks[i - 1], x = Math.max(3, m.x * r.width);
+    if (cut.has(i)) { c.strokeStyle = t.color; c.lineWidth = 1.5; c.setLineDash([5, 4]); c.beginPath(); c.moveTo(Math.max(3, p.x * r.width), y(p.t)); c.lineTo(x, y(m.t)); c.stroke(); c.setLineDash([]); }
+    c.fillStyle = t.color; c.fillRect(x - 1.5, y(m.t) - 1.5, 3, 5);
+  });
+}
+function judge(t) {
+  const n = jumps(t.marks).length, end = t.marks.at(-1).x > 0.5;
+  const w = es ? { cut: n === 1 ? 'Un salto.' : `${n} saltos.`, none: 'Ningún salto.', lost: 'Debía quedar abierto y ha desaparecido.', ok: open ? 'Queda abierto, como pediste.' : 'Queda cerrado, como pediste.' }
+    : { cut: n === 1 ? 'One jump.' : `${n} jumps.`, none: 'No jumps.', lost: 'It should be open, and it has vanished.', ok: open ? 'It stays open, as you asked.' : 'It stays closed, as you asked.' };
+  const how = calm.matches ? (es ? 'Sin movimiento, como pide tu sistema.' : 'No motion, as your system asks.') : n ? w.cut : w.none;
+  t.note.textContent = `${how} ${end === open ? w.ok : w.lost}`;
+}
+function record() {
+  const now = performance.now() - t0;
+  for (const t of takes) { t.marks.push({ t: now, x: edge(t) }); draw(t); }
+  if (now < SPAN) raf = requestAnimationFrame(record); else { raf = 0; takes.forEach(judge); }
+}
+function press() {
+  if (!raf) { presses = []; t0 = performance.now(); for (const t of takes) { t.marks = [{ t: 0, x: edge(t) }]; t.note.textContent = ''; } raf = requestAnimationFrame(record); }
+  presses.push(performance.now() - t0); open = !open; bad.set(open); good.set(open);
+}
+/* Tres pulsaciones desde cerrado: abrir, cerrar, abrir. Con 130 ms entre ellas, ninguna animación llega a acabar. */
+function triple() {
+  if (raf) return;
+  if (open) { open = false; bad.root.querySelector('.drawer').getAnimations().forEach((a) => a.cancel()); bad.el.hidden = true; good.el.style.transition = 'none'; good.set(false); good.el.offsetWidth; good.el.style.transition = ''; }
+  press(); setTimeout(press, 130); setTimeout(press, 260);
+}
+document.getElementById('toggle').addEventListener('click', () => { drawn = true; press(); });
+document.getElementById('triple').addEventListener('click', () => { drawn = true; triple(); });
+takes.forEach(draw); addEventListener('resize', () => takes.forEach(draw));
+if (!calm.matches) {                                           // El momento principal: la hoja se dibuja sola una vez, cuando ya se ve.
+  const io = new IntersectionObserver((e) => { if (e[0].isIntersecting) { io.disconnect(); setTimeout(() => drawn || triple(), 700); } }, { threshold: 0.5 });
+  document.fonts.ready.then(() => io.observe(document.querySelector('.pair')));
+}
+
+/* ---------- Copiar ---------- */
+for (const b of document.querySelectorAll('.copy')) {
+  const label = b.textContent; let back;
+  b.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(b.previousElementSibling.textContent); b.textContent = es ? 'Copiado' : 'Copied'; }
+    catch { getSelection().selectAllChildren(b.previousElementSibling); b.textContent = es ? 'Seleccionado' : 'Selected'; }
+    clearTimeout(back); back = setTimeout(() => { b.textContent = label; }, 1600);
+  });
+}
