@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Three.js: un jarrón que se tornea, se gira a mano y solo renderiza cuando algo cambia</title>
+<!--
+  Qué enseña
+  · Por qué aquí sí 3D: la pieza se elige por su silueta y hay que poder rodearla. Si bastara una foto, una foto.
+  · Render bajo demanda: en reposo, cero fotogramas. Nada de bucle eterno.
+  · Cambiar de forma interpola el perfil (24 puntos), no hace un fundido entre modelos.
+  · Muelle crítico para giro y perfil; inercia al soltar; teclado y botones equivalentes al arrastre.
+  · Limpieza completa: geometría, material, texturas de entorno, renderer, observers y listeners.
+  · Sin WebGL o sin CDN: queda el SVG con la silueta y los mismos controles de elección. Necesita red para three.
+-->
+<style>
+  :root { --kiln: #e4ddd3; --ink: #221d19; --glaze: #2f5d62; }
+  * { box-sizing: border-box; margin: 0; }
+  body { min-height: 100svh; background: var(--kiln); color: var(--ink); font: 400 1.0625rem/1.5 Cambria, Georgia, serif; }
+  main { min-height: 100svh; display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, 400px); }
+  .stage { position: relative; min-height: 60svh; touch-action: pan-y; cursor: grab; user-select: none; } .stage:active { cursor: grabbing; }
+  .stage canvas, .stage svg { position: absolute; inset: 0; width: 100%; height: 100%; } .stage.live svg { display: none; }
+  .info { padding: clamp(1.25rem, 4vw, 3rem); display: grid; align-content: center; gap: 1.25rem; }
+  h1 { font-weight: 400; font-size: clamp(2rem, 4vw, 3.25rem); line-height: 1.05; letter-spacing: -0.02em; }
+  fieldset { border: 0; padding: 0; display: grid; gap: 0.5rem; } legend { margin-bottom: 0.5rem; }
+  label { display: flex; gap: 0.75rem; align-items: center; min-height: 44px; padding: 0 0.75rem; border: 1px solid #b9ae9f; border-radius: 4px; cursor: pointer; } label:has(:checked) { border-color: var(--ink); background: #efe9e0; }
+  input { accent-color: var(--glaze); } .turn { display: flex; gap: 0.5rem; }
+  button { font: inherit; min-height: 44px; padding: 0 1rem; background: none; border: 1px solid var(--ink); border-radius: 4px; color: inherit; cursor: pointer; }
+  :focus-visible { outline: 3px solid var(--glaze); outline-offset: 3px; }
+  @media (max-width: 760px) { main { grid-template-columns: 1fr; grid-template-rows: 58svh auto; } .stage { min-height: 0; } }
+</style>
+</head>
+<body>
+<main>
+  <div class="stage" id="stage" role="img" aria-label="Jarrón de gres, vista giratoria"><svg viewBox="-3 -0.4 6 5" aria-hidden="true"><path id="flat" fill="#2f5d62"/></svg></div>
+  <div class="info"><h1>Gres torneado en Úbeda</h1><p>Misma pella de barro, tres gestos distintos del torno.</p>
+    <fieldset id="forms"><legend>Forma</legend><label><input type="radio" name="f" value="cantaro" checked>Cántaro</label><label><input type="radio" name="f" value="botella">Botella</label><label><input type="radio" name="f" value="cuenco">Cuenco</label></fieldset>
+    <div class="turn"><button data-turn="-1" type="button">Girar a la izquierda</button><button data-turn="1" type="button">Girar a la derecha</button></div></div>
+</main>
+<script type="module">
+const N = 24, H = { cantaro: 3.6, botella: 4.1, cuenco: 2 };
+const R = { cantaro: [0.95, 1.05, 1.35, 1.62, 1.74, 1.66, 1.38, 1.0, 0.72, 0.7, 0.92], botella: [0.8, 0.98, 1.16, 1.2, 1.1, 0.82, 0.5, 0.36, 0.33, 0.33, 0.42], cuenco: [0.55, 0.72, 1.05, 1.35, 1.58, 1.74, 1.86, 1.94, 2.0, 2.04, 2.08] };
+const catmull = (a, t) => { const x = t * (a.length - 1), i = Math.min(a.length - 2, x | 0), f = x - i, p = (k) => a[Math.max(0, Math.min(a.length - 1, k))]; const [p0, p1, p2, p3] = [p(i - 1), p(i), p(i + 1), p(i + 2)]; return 0.5 * (2 * p1 + (p2 - p0) * f + (2 * p0 - 5 * p1 + 4 * p2 - p3) * f * f + (3 * p1 - p0 - 3 * p2 + p3) * f ** 3); };
+const profile = (id) => Float32Array.from({ length: N * 2 }, (_, k) => (k < N ? catmull(R[id], k / (N - 1)) : ((k - N) / (N - 1)) * H[id]));
+let shape = 'cantaro'; const now = profile(shape), vel = new Float32Array(N * 2); let goal = profile(shape);
+const paintFlat = () => { const pts = Array.from({ length: N }, (_, i) => [goal[i], 4.3 - goal[N + i]]); flat.setAttribute('d', 'M' + [...pts, ...pts.map(([x, y]) => [-x, y]).reverse()].map((p) => p.map((v) => v.toFixed(3)).join(' ')).join('L') + 'Z'); };
+paintFlat();
+const reduce = matchMedia('(prefers-reduced-motion: reduce)'), ac = new AbortController(), on = (t, e, f, o) => t.addEventListener(e, f, { signal: ac.signal, ...o });
+let wake = () => {}; on(forms, 'change', (e) => { shape = e.target.value; goal = profile(shape); paintFlat(); wake(); });
+
+try {
+  const T = await import('https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.min.js');
+  const renderer = new T.WebGLRenderer({ antialias: true, alpha: true }); renderer.toneMapping = T.ACESFilmicToneMapping; stage.append(renderer.domElement);
+  const scene = new T.Scene(), camera = new T.PerspectiveCamera(32, 1, 0.1, 50);
+  // Entorno de estudio hecho con dos paneles: reflejos creíbles sin descargar un HDR.
+  const studio = new T.Scene(), panel = (x, y, z, w, h, i) => { const m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ color: new T.Color(i, i, i * 0.95), side: T.DoubleSide })); m.position.set(x, y, z); m.lookAt(0, 0, 0); studio.add(m); };
+  studio.background = new T.Color(0.32, 0.3, 0.28); panel(-6, 5, 4, 5, 7, 9); panel(7, 2, 1, 2, 8, 3.5);
+  const pmrem = new T.PMREMGenerator(renderer), env = pmrem.fromScene(studio, 0.03); scene.environment = env.texture; pmrem.dispose(); studio.traverse((o) => { o.geometry?.dispose(); o.material?.dispose(); });
+  const SEG = 96, geo = new T.LatheGeometry(Array.from({ length: N }, (_, i) => new T.Vector2(now[i], now[N + i])), SEG), pos = geo.attributes.position;
+  const mat = new T.MeshPhysicalMaterial({ color: 0x2f5d62, roughness: 0.42, clearcoat: 0.55, clearcoatRoughness: 0.25, side: T.DoubleSide });
+  // Banda sin esmaltar y una marca de torno: sin una asimetría, el giro de un sólido de revolución no se vería.
+  const cv = document.createElement('canvas'); cv.width = 1024; cv.height = 256; const g = cv.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, 1024, 256); g.fillStyle = '#e8b48c'; for (let x = 0; x <= 1024; x += 4) g.fillRect(x, 188 + Math.sin((x / 1024) * 12.566) * 22, 4, 256); g.globalAlpha = 0.5; g.fillStyle = '#fff'; for (let i = 0; i < 14; i++) g.fillRect(((i * 73) % 1000), 40 + ((i * 47) % 120), 34, 5);
+  const tex = new T.CanvasTexture(cv); tex.colorSpace = T.SRGBColorSpace; tex.wrapS = T.RepeatWrapping; tex.flipY = false; mat.map = tex;
+  const vase = new T.Mesh(geo, mat); scene.add(vase); scene.add(new T.DirectionalLight(0xffffff, 0.6));
+  const sh = new T.Mesh(new T.CircleGeometry(2.6, 48), new T.ShaderMaterial({ transparent: true, depthWrite: false, vertexShader: 'varying vec2 u;void main(){u=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'varying vec2 u;void main(){gl_FragColor=vec4(.13,.11,.1,.34*pow(1.-min(1.,length(u)),1.7));}' })); sh.rotation.x = -Math.PI / 2; sh.position.y = -0.01; scene.add(sh);
+  stage.classList.add('live');
+
+  let turn = 0.5, tv = 0, to = 0.5, raf = 0, last = 0, visible = true, held = false, frames = 0;
+  const K = 60, C = 2 * Math.sqrt(K);                               // amortiguamiento crítico: el barro no rebota
+  const reshape = () => { for (let j = 0; j <= SEG; j++) { const a = (j / SEG) * Math.PI * 2, s = Math.sin(a), c = Math.cos(a); for (let i = 0; i < N; i++) pos.setXYZ(j * N + i, now[i] * s, now[N + i], now[i] * c); } pos.needsUpdate = true; geo.computeVertexNormals(); const nr = geo.attributes.normal; for (let i = 0; i < N; i++) { const b = SEG * N + i, x = nr.getX(i) + nr.getX(b), y = nr.getY(i) + nr.getY(b), z = nr.getZ(i) + nr.getZ(b), l = Math.hypot(x, y, z) || 1; nr.setXYZ(i, x / l, y / l, z / l); nr.setXYZ(b, x / l, y / l, z / l); } geo.computeBoundingSphere(); };
+  function tick(t) {
+    const dt = Math.min(1 / 30, last ? (t - last) / 1000 : 1 / 60); last = t; let busy = held, moved = false;
+    for (let s = 0; s < 2; s++) { const h = dt / 2; tv += (K * (to - turn) - C * tv) * h; turn += tv * h; for (let k = 0; k < N * 2; k++) { const lag = k < N ? 1 - (k / N) * 0.45 : 1; vel[k] += (K * lag * (goal[k] - now[k]) - C * vel[k]) * h; now[k] += vel[k] * h; } }   // la forma sube desde la base, como en el torno
+    for (let k = 0; k < N * 2; k++) if (Math.abs(goal[k] - now[k]) > 4e-4 || Math.abs(vel[k]) > 4e-4) { moved = true; break; }
+    if (reduce.matches) { now.set(goal); vel.fill(0); turn = to; tv = 0; moved = true; }
+    if (moved) reshape(); if (Math.abs(to - turn) > 5e-4 || Math.abs(tv) > 5e-4) busy = true; if (moved && !reduce.matches) busy = true;
+    vase.rotation.y = turn; renderer.render(scene, camera); stage.dataset.frames = ++frames;
+    raf = busy && visible ? requestAnimationFrame(tick) : 0;
+  }
+  wake = () => { if (!raf && visible) { last = 0; raf = requestAnimationFrame(tick); } };
+  const fit = () => { const { width: w, height: h } = stage.getBoundingClientRect(); renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.setSize(w, h, false); camera.aspect = w / h; const d = Math.max(10.5, 8.6 / Math.min(1, camera.aspect * 0.95)); camera.position.set(0, 3.4, d); camera.lookAt(0, 1.9, 0); camera.updateProjectionMatrix(); wake(); };
+  const ro = new ResizeObserver(fit); ro.observe(stage); const io = new IntersectionObserver((e) => { visible = e.at(-1).isIntersecting; if (visible) wake(); else { cancelAnimationFrame(raf); raf = 0; } }); io.observe(stage);
+  let g0 = 0, x0 = 0, log = [];
+  on(stage, 'pointerdown', (e) => { held = true; stage.setPointerCapture(e.pointerId); x0 = e.clientX; g0 = to = turn; log = [[e.timeStamp, x0]]; wake(); });
+  on(stage, 'pointermove', (e) => { if (!held) return; to = g0 + (e.clientX - x0) * 0.009; log.push([e.timeStamp, e.clientX]); while (log.length > 2 && e.timeStamp - log[0][0] > 80) log.shift(); });
+  const drop = (e) => { if (!held) return; held = false; const [a, b] = [log[0], log.at(-1)], v = b[0] > a[0] && e.timeStamp - b[0] < 60 ? ((b[1] - a[1]) / (b[0] - a[0])) * 9 : 0; to += Math.max(-2.5, Math.min(2.5, v * 0.22)); wake(); };
+  on(stage, 'pointerup', drop); on(stage, 'pointercancel', drop);
+  on(document, 'click', (e) => { const d = e.target.dataset?.turn; if (d) { to += d * (Math.PI / 4); wake(); } });
+  on(renderer.domElement, 'webglcontextlost', (e) => { e.preventDefault(); cancelAnimationFrame(raf); raf = 0; stage.classList.remove('live'); }); on(renderer.domElement, 'webglcontextrestored', () => { stage.classList.add('live'); wake(); });
+  // En una SPA, llama a esto al desmontar. Aquí solo se expone.
+  window.destroyVase = () => { cancelAnimationFrame(raf); ac.abort(); ro.disconnect(); io.disconnect(); geo.dispose(); mat.dispose(); tex.dispose(); env.dispose(); sh.geometry.dispose(); sh.material.dispose(); renderer.dispose(); renderer.forceContextLoss(); renderer.domElement.remove(); stage.classList.remove('live'); };
+} catch (err) { console.warn('Sin 3D, se mantiene la silueta:', err.message); document.querySelector('.turn').hidden = true; }
+</script>
+</body>
+</html>

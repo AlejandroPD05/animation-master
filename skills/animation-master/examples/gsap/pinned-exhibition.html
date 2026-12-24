@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GSAP: sala de exposición con recorrido horizontal, texto partido y versión móvil propia</title>
+<!--
+  Qué enseña
+  · Por qué aquí sí GSAP: scrub con inercia + animaciones dentro del recorrido (containerAnimation) + SplitText.
+  · Fijar con position: sticky y dejar a GSAP solo el recorrido. El pin de ScrollTrigger cambia el elemento a
+    fixed y el navegador lo contabiliza como salto de layout; sticky no. pin sigue siendo la opción cuando un
+    ancestro impide sticky o hay que fijar algo que no cabe en su contenedor.
+  · gsap.matchMedia con condiciones: escritorio recorre la sala, móvil desliza con scroll-snap nativo,
+    reduced motion lee en vertical. Cada rama se revierte sola al cambiar.
+  · Distancia calculada en función y con invalidateOnRefresh: aguanta resize y fuentes tardías.
+  · Teclado: al enfocar un cuadro fuera de vista, el scroll lo trae.
+  · Sin JS o sin CDN: galería vertical legible. Necesita red para cargar gsap.
+-->
+<style>
+  :root { --wall: #d8d4c8; --ink: #1c1b18; --red: #a3231f; --floor: #6d5b49; }
+  * { box-sizing: border-box; margin: 0; }
+  body { background: var(--wall); color: var(--ink); font: 400 1.0625rem/1.55 "Book Antiqua", Palatino, Georgia, serif; }
+  header, .exit { min-height: 92svh; display: grid; align-content: center; padding: clamp(1.25rem, 7vw, 7rem); gap: 1.25rem; }
+  h1 { font-size: clamp(2.75rem, 9vw, 8.5rem); line-height: 1; letter-spacing: -0.03em; font-weight: 400; }
+  /* Con interlineado 1, la máscara de línea cortaría g, q y p: se le da aire y se compensa con margen negativo. */
+  .line-mask { padding-bottom: 0.18em; margin-bottom: -0.18em; }
+  header p, .exit p { max-width: 44ch; font-size: 1.25rem; }
+  .room { position: relative; } .stage { position: relative; overflow: clip; }
+  .walk { display: grid; gap: 4rem; padding: 2rem clamp(1.25rem, 7vw, 7rem); }
+  .work { display: grid; gap: 1rem; align-content: center; }
+  .work a { display: block; color: inherit; } .work a:focus-visible { outline: 3px solid var(--red); outline-offset: 8px; }
+  .frame { overflow: clip; border: 12px solid var(--ink); background: #efe9dc; } .frame svg { display: block; width: 100%; height: auto; }
+  h2 { font-weight: 400; font-size: 1.625rem; } .work p { max-width: 38ch; }
+  .is-walk .stage { position: sticky; top: 0; height: 100svh; }
+  .is-walk .walk { display: flex; width: max-content; height: 100%; gap: 16vw; padding: 0 14vw; align-items: center; }
+  .is-walk .work { width: min(46vw, 640px); } .is-walk .work:nth-child(even) { width: min(30vw, 420px); margin-top: 12svh; }
+  .is-walk .floor { position: absolute; inset: auto 0 0; height: 9svh; background: var(--floor); }
+  .is-swipe .walk { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: 1.25rem; scroll-padding-inline: 1.25rem; }
+  .is-swipe .work { flex: 0 0 82vw; scroll-snap-align: start; }
+</style>
+</head>
+<body>
+<header><h1 id="title">Cuatro cuadros que nadie quiso colgar</h1><p>Rechazados en el Salón de 1884. Hoy ocupan la sala entera.</p></header>
+<section class="room" aria-label="Sala"><div class="stage"><div class="walk" id="walk"></div><div class="floor" aria-hidden="true"></div></div></section>
+<section class="exit"><h2>Salida por la tienda</h2><p>Abierto hasta el 14 de febrero, de martes a domingo.</p></section>
+<script type="module">
+const WORKS = [
+  ['La siesta', 'Un cuerpo ocupa dos tercios del lienzo. El jurado lo llamó «pereza de encuadre».', '<rect width="600" height="420" fill="#d9a441"/><g class="far"><rect width="600" height="150" fill="#e9c98a"/><circle cx="470" cy="80" r="42" fill="#f6ead0"/></g><path class="near" d="M-30 420C60 250 170 300 250 270S420 170 640 330V420Z" fill="#a3231f"/>'],
+  ['Puerto sin barcos', 'Solo agua y amarres. El vacío era el tema.', '<rect width="420" height="520" fill="#7f9aa0"/><g class="far"><path d="M0 230h420v60H0z" fill="#b9c8c6"/></g><g class="near" fill="#1c1b18"><rect x="80" y="290" width="22" height="190"/><rect x="300" y="250" width="26" height="250"/></g>'],
+  ['Mesa después de comer', 'Migas, un cuchillo y la sombra de quien se ha ido.', '<rect width="600" height="420" fill="#efe9dc"/><path class="far" d="M0 0h600v170H0z" fill="#5d6b52"/><g class="near"><ellipse cx="300" cy="300" rx="210" ry="66" fill="#fff"/><ellipse cx="300" cy="296" rx="140" ry="40" fill="#d8d4c8"/><path d="M470 250l70 90" stroke="#1c1b18" stroke-width="9"/></g>'],
+  ['Autorretrato de espaldas', 'Firmado en el cuello de la camisa.', '<rect width="420" height="520" fill="#3b4a5a"/><g class="far"><rect x="60" y="60" width="300" height="330" fill="#566879"/></g><g class="near"><circle cx="210" cy="230" r="72" fill="#4a2f22"/><path d="M50 520c0-150 70-210 160-210s160 60 160 210Z" fill="#efe9dc"/></g>'],
+];
+walk.innerHTML = WORKS.map(([t, d, art], i) => `<article class="work"><a href="#obra-${i + 1}"><div class="frame"><svg viewBox="0 0 ${i % 2 ? '420 520' : '600 420'}" aria-hidden="true">${art}</svg></div></a><h2>${t}</h2><p>${d}</p></article>`).join('');
+
+const CDN = 'https://cdn.jsdelivr.net/npm/gsap@3.15.1/';
+const [{ gsap }, { ScrollTrigger }, { SplitText }] = await Promise.all([import(CDN + 'index.js/+esm'), import(CDN + 'ScrollTrigger/+esm'), import(CDN + 'SplitText/+esm')]);
+gsap.registerPlugin(ScrollTrigger, SplitText);
+const root = document.documentElement, mm = gsap.matchMedia();
+
+mm.add({ walkable: '(min-width: 900px) and (hover: hover)', small: '(max-width: 899px), (hover: none)', calm: '(prefers-reduced-motion: reduce)' }, (ctx) => {
+  const { walkable, calm } = ctx.conditions;
+  if (calm) return;                                                 // la galería vertical ya es una buena versión
+  // onSplit devuelve la animación: SplitText la revierte y la rehace si cambian las fuentes o el ancho.
+  const split = SplitText.create('#title', { type: 'lines', linesClass: 'line', mask: 'lines', autoSplit: true, onSplit: (s) => gsap.from(s.lines, { yPercent: 105, duration: 1, ease: 'expo.out', stagger: 0.09 }) });
+  root.classList.add(walkable ? 'is-walk' : 'is-swipe');
+  const undo = () => { root.classList.remove('is-walk', 'is-swipe'); split.revert(); };
+  if (!walkable) return undo;
+
+  const room = document.querySelector('.room'), stage = document.querySelector('.stage');
+  const distance = () => walk.scrollWidth - innerWidth;
+  // La altura de la sección es el recorrido: 1 px de scroll = 1 px de pared. Se rehace antes de cada refresh.
+  const measure = () => { room.style.height = `${stage.offsetHeight + distance()}px`; };
+  measure(); ScrollTrigger.addEventListener('refreshInit', measure);
+  // ease none: containerAnimation y la correspondencia dedo-recorrido lo exigen. La inercia la pone scrub.
+  const travel = gsap.to(walk, { x: () => -distance(), ease: 'none', scrollTrigger: { trigger: room, start: 'top top', end: 'bottom bottom', scrub: 0.6, invalidateOnRefresh: true } });
+  // Profundidad dentro del cuadro (el fondo va ampliado para que al moverse no asome el borde): dos planos, poco recorrido, como al caminar delante de una ventana.
+  gsap.utils.toArray('.work').forEach((w) => {
+    const st = { trigger: w, containerAnimation: travel, start: 'left right', end: 'right left', scrub: true };
+    gsap.fromTo(w.querySelector('.far'), { xPercent: -4, scale: 1.14, transformOrigin: '50% 50%' }, { xPercent: 4, ease: 'none', scrollTrigger: st });
+    gsap.fromTo(w.querySelector('.near'), { xPercent: 4 }, { xPercent: -4, ease: 'none', scrollTrigger: { ...st } });
+  });
+  const reveal = (e) => { const w = e.target.closest('.work'); if (!w || !w.querySelector(':focus-visible')) return; stage.scrollLeft = 0; const t = travel.scrollTrigger, x = w.offsetLeft - (innerWidth - w.offsetWidth) / 2; window.scrollTo({ top: t.start + gsap.utils.clamp(0, 1, x / distance()) * (t.end - t.start) }); };
+  walk.addEventListener('focusin', reveal);
+  return () => { walk.removeEventListener('focusin', reveal); ScrollTrigger.removeEventListener('refreshInit', measure); room.style.height = ''; undo(); };
+});
+</script>
+</body>
+</html>

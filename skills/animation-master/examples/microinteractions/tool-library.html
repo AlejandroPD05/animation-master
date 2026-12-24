@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Microinteracciones de producto: navegación, botón con estados, tarjetas, menú y modal</title>
+<!--
+  Qué enseña
+  · Movimiento de herramienta: 90-260 ms, sin entrada de página, cada animación responde a algo que hizo la persona.
+  · Navegación: un único indicador que viaja (WAAPI, interrumpible desde donde esté).
+  · Botón: ocupado -> hecho sin cambiar de tamaño ni perder el foco; el resultado se anuncia con aria-live.
+  · Menú con popover: nace de la esquina que lo abrió. Modal con <dialog>: entrada con @starting-style.
+  · La salida de popover y dialog es una mejora que solo se ve en Chromium (Safari 27 la retiró, Firefox no anima display).
+    Si tu salida importa en todos, anima con WAAPI, espera finished y cierra después.
+  · Hover solo donde existe; el teclado recibe la misma señal; press en todos.
+-->
+<style>
+  :root { --bg: #f6f7f4; --ink: #17211b; --soft: #5b6860; --line: #d5dbd2; --go: #1d6b45; --hot: #ffcf3f; --card: #fff;
+    --t-press: 90ms; --t-state: 160ms; --t-panel: 240ms; --out: cubic-bezier(0.22, 1, 0.36, 1); }
+  * { box-sizing: border-box; margin: 0; }
+  body { background: var(--bg); color: var(--ink); font: 400 1rem/1.45 "Segoe UI", system-ui, sans-serif; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  :focus-visible { outline: 3px solid var(--go); outline-offset: 2px; }
+  .bar { display: flex; flex-wrap: wrap; gap: 0.5rem 2rem; align-items: center; padding: 1rem clamp(1rem, 4vw, 3rem); border-bottom: 1px solid var(--line); }
+  .bar strong { font-size: 1.25rem; letter-spacing: -0.02em; margin-right: auto; }
+  nav { position: relative; display: flex; gap: 0.25rem; }
+  nav a { position: relative; padding: 0.6rem 0.9rem; color: var(--soft); text-decoration: none; transition: color var(--t-state); }
+  nav a[aria-current] { color: var(--ink); }
+  .ink { position: absolute; left: 0; bottom: 0; width: 100px; height: 3px; background: var(--go); transform-origin: 0 50%; pointer-events: none; }
+  main { padding: 2rem clamp(1rem, 4vw, 3rem) 6rem; max-width: 1200px; margin: auto; }
+  h1 { font-size: 1.75rem; letter-spacing: -0.02em; margin-bottom: 1.25rem; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 1rem; }
+  .tool { position: relative; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 1rem; display: grid; gap: 0.75rem; transition: border-color var(--t-state); }
+  .tool svg { width: 100%; height: 120px; background: var(--bg); border-radius: 6px; }
+  .tool .move { transform-box: view-box; transition: transform 260ms var(--out); }
+  .tool h2 { font-size: 1.0625rem; } .tool p { color: var(--soft); }
+  .row { display: flex; gap: 0.5rem; }
+  /* La tarjeta no flota: la herramienta hace un gesto de lo que sirve. Hover y foco comparten señal. */
+  @media (hover: hover) { .tool:hover { border-color: var(--ink); } .tool:hover .move { transform: var(--use); } }
+  .tool:has(:focus-visible) { border-color: var(--ink); } .tool:has(:focus-visible) .move { transform: var(--use); }
+
+  .btn { position: relative; border: 0; border-radius: 8px; padding: 0.7rem 1rem; background: var(--go); color: #fff; flex: 1; min-height: 44px; transition: transform var(--t-press) ease-out, background-color var(--t-state); }
+  .btn:active, .icon:active { transform: scale(0.97); transition-duration: 0ms; }     /* bajar es inmediato; soltar, suave */
+  .btn > span { display: block; grid-area: 1/1; transition: opacity var(--t-state), transform var(--t-state) var(--out); }
+  .btn { display: inline-grid; place-items: center; overflow: clip; }
+  .btn .busy, .btn .done { opacity: 0; transform: translateY(70%); }
+  .btn[data-state="busy"] .idle, .btn[data-state="done"] .idle, .btn[data-state="done"] .busy { opacity: 0; transform: translateY(-70%); }
+  .btn[data-state="busy"] .busy, .btn[data-state="done"] .done { opacity: 1; transform: none; }
+  .btn[data-state="done"] { background: var(--ink); }
+  .icon { width: 44px; height: 44px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); transition: transform var(--t-press) ease-out; }
+
+  [popover] { inset: auto; position: fixed; margin: 0; border: 1px solid var(--line); border-radius: 10px; padding: 0.35rem; background: var(--card); color: var(--ink); min-width: 190px; box-shadow: 0 10px 28px rgb(23 33 27 / 0.14); transform-origin: top right;
+    opacity: 0; transform: scale(0.94) translateY(-4px); transition: opacity 110ms ease-in, transform 110ms ease-in, display 110ms allow-discrete, overlay 110ms allow-discrete; }
+  [popover]:popover-open { opacity: 1; transform: none; transition-duration: var(--t-state); transition-timing-function: var(--out); }
+  @starting-style { [popover]:popover-open { opacity: 0; transform: scale(0.94) translateY(-4px); } }
+  [popover] button { display: block; width: 100%; text-align: left; border: 0; background: none; padding: 0.65rem 0.75rem; border-radius: 6px; }
+  [popover] button:is(:hover, :focus-visible) { background: var(--bg); }
+
+  dialog { margin: auto; border: 0; border-radius: 14px; padding: 1.5rem; width: min(92vw, 420px); color: var(--ink); background: var(--card);
+    opacity: 0; transform: translateY(14px); transition: opacity 150ms ease-in, transform 150ms ease-in, display 150ms allow-discrete, overlay 150ms allow-discrete; }
+  dialog[open] { opacity: 1; transform: none; transition-duration: var(--t-panel); transition-timing-function: var(--out); }
+  dialog::backdrop { background: rgb(23 33 27 / 0); transition: background-color 150ms, display 150ms allow-discrete, overlay 150ms allow-discrete; }
+  dialog[open]::backdrop { background: rgb(23 33 27 / 0.45); transition-duration: var(--t-panel); }
+  @starting-style { dialog[open] { opacity: 0; transform: translateY(14px); } dialog[open]::backdrop { background: rgb(23 33 27 / 0); } }
+  dialog h2 { font-size: 1.25rem; margin-bottom: 0.5rem; } dialog p { margin-bottom: 1.25rem; color: var(--soft); }
+  .status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+  /* Se quita el viaje, se conserva la información: los fundidos y colores siguen contando qué ha pasado. */
+  @media (prefers-reduced-motion: reduce) {
+    .btn > span, .btn .busy, .btn .done, .btn[data-state] .idle, .btn[data-state="done"] .busy, [popover], dialog { transform: none !important; }
+    .btn:active, .icon:active, .tool:hover .move, .tool:has(:focus-visible) .move { transform: none; }
+  }
+</style>
+</head>
+<body>
+<header class="bar"><strong>La Herramientería</strong>
+  <nav aria-label="Principal"><a href="#catalogo" aria-current="page">Catálogo</a><a href="#prestamos">Mis préstamos</a><a href="#talleres">Talleres</a><i class="ink" aria-hidden="true"></i></nav>
+</header>
+<main>
+  <h1>Disponibles hoy en Lavapiés</h1>
+  <div class="grid" id="grid"></div>
+  <p class="status" role="status" id="status"></p>
+</main>
+<div popover id="menu"><button data-act="Ver ficha técnica">Ver ficha técnica</button><button data-act="Avisarme si queda libre">Avisarme si queda libre</button><button data-act="report">Informar de una avería</button></div>
+<dialog id="report" aria-labelledby="report-t"><form method="dialog"><h2 id="report-t">¿Qué le pasa al taladro?</h2><p>La retiramos del préstamo hasta que alguien del taller la revise.</p><div class="row"><button class="icon" style="width:auto;padding-inline:1rem" value="no">Cancelar</button><button class="btn" value="si" autofocus>Informar de la avería</button></div></form></dialog>
+<script type="module">
+const TOOLS = [
+  ['Taladro percutor', 'Brocas de 4 a 12 mm', 'translateX(16px)', '<g class="move"><path d="M120 50h58v4h-58z" fill="#5b6860"/></g><path d="M130 45h16v14h-16z" fill="#17211b"/><path d="M60 40h70v24H60z" fill="#1d6b45"/><path d="M72 64h22l-6 36H70z" fill="#17211b"/>'],
+  ['Sierra de costilla', 'Corte fino en madera', 'translateX(-26px)', '<g class="move"><path d="M50 40h110v26H50z" fill="#cfd6cd"/><path d="M50 36h110v6H50z" fill="#17211b"/><path d="M160 36h30v36h-24z" fill="#ffcf3f"/></g><path d="M40 72h130v22H40z" fill="#caa066"/>'],
+  ['Nivel láser', 'Autonivelante, 15 m', 'scaleX(1)', '<path d="M46 44h40v40H46z" fill="#17211b"/><g class="move" style="transform:scaleX(.25);transform-origin:86px 60px"><path d="M86 62h120" stroke="#d9402b" stroke-width="3"/></g>'],
+];
+const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+grid.innerHTML = TOOLS.map(([n, d, use, art]) => `<article class="tool" style="--use:${use}"><svg viewBox="0 0 220 120" aria-hidden="true">${art}</svg><div><h2>${n}</h2><p>${d}</p></div><div class="row"><button class="btn" data-reserve="${n}"><span class="idle">Reservar</span><span class="busy" aria-hidden="true">Reservando</span><span class="done" aria-hidden="true">Reservada</span></button><button class="icon" data-menu aria-label="Más opciones de ${n}">⋯</button></div></article>`).join('');
+
+// Indicador: transform puro. Al interrumpir, parte de la posición VISUAL actual, no de la teórica.
+const nav = document.querySelector('nav'), ink = nav.querySelector('.ink');
+const place = (el) => `translateX(${el.offsetLeft}px) scaleX(${el.offsetWidth / 100})`;
+let run;
+function moveInk(el, animate = true) {
+  const from = getComputedStyle(ink).transform, to = place(el);
+  run?.cancel(); ink.style.transform = to;                       // el estado final vive en el estilo, no en fill: forwards
+  if (animate && !reduce.matches) run = ink.animate([{ transform: from }, { transform: to }], { duration: 260, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
+}
+const current = () => nav.querySelector('[aria-current]');
+moveInk(current(), false);
+new ResizeObserver(() => moveInk(current(), false)).observe(nav);   // cubre fuentes tardías y cambios de ancho
+nav.addEventListener('click', (e) => { const a = e.target.closest('a'); if (!a) return; e.preventDefault(); if (a === current()) return; current().removeAttribute('aria-current'); a.setAttribute('aria-current', 'page'); moveInk(a); });
+
+grid.addEventListener('click', async (e) => {
+  const b = e.target.closest('[data-reserve]');
+  if (b && !b.dataset.state) {                                    // evita dobles envíos sin deshabilitar (no se pierde el foco)
+    b.dataset.state = 'busy'; b.setAttribute('aria-disabled', 'true');
+    await new Promise((r) => setTimeout(r, 900));                 // aquí iría la petición real: el estado sigue a la respuesta
+    b.dataset.state = 'done'; status.textContent = `${b.dataset.reserve} reservada. Recógela antes de las 20:00.`;
+  }
+  const m = e.target.closest('[data-menu]');
+  if (m) { const r = m.getBoundingClientRect(), up = r.bottom + 170 > innerHeight; menu.style.cssText = `right:${innerWidth - r.right}px;${up ? `bottom:${innerHeight - r.top + 6}px` : `top:${r.bottom + 6}px`};transform-origin:${up ? 'bottom' : 'top'} right`; menu.showPopover({ source: m }); }
+});
+menu.addEventListener('click', (e) => { const a = e.target.dataset.act; if (!a) return; menu.hidePopover(); a === 'report' ? report.showModal() : (status.textContent = a); });
+report.addEventListener('close', () => { if (report.returnValue === 'si') status.textContent = 'Avería enviada. Gracias.'; });
+</script>
+</body>
+</html>

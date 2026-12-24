@@ -1,0 +1,15 @@
+:root { --steel: #dfe4e6; --ink: #1d2427; --paper: #fffdf6; --fire: #c8391b; color: var(--ink); background: var(--steel); font: 400 1rem/1.5 "Segoe UI", system-ui, sans-serif; }
+* { box-sizing: border-box; margin: 0; }
+body { padding: clamp(1rem, 4vw, 3rem); }
+.tape { display: flex; align-items: center; gap: 1rem; margin-bottom: 2.5rem; }
+.tape svg { width: 48px; overflow: visible; } .nail { transform-box: fill-box; transform-origin: 50% 100%; }
+.count { display: inline-block; font-size: 1.75rem; font-variant-numeric: tabular-nums; }
+.head { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.5rem; margin-bottom: 1.25rem; }
+h1 { font-size: 1.75rem; margin-right: auto; } h1:focus { outline: none; } h2 { font-size: 1.25rem; }
+button { font: 600 1rem/1 inherit; font-family: inherit; min-height: 44px; padding: 0 1.1rem; border: 0; border-radius: 4px; background: var(--ink); color: #fff; cursor: pointer; }
+button:active { transform: translateY(1px); } :focus-visible { outline: 3px solid var(--fire); outline-offset: 3px; }
+label { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 44px; } input { width: 1.25rem; height: 1.25rem; accent-color: var(--fire); }
+.rail { position: relative; list-style: none; padding: 1rem 0 0; border-top: 10px solid #aab4b8; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); gap: 1rem; align-items: start; }
+.ticket { background: var(--paper); padding: 1.1rem; display: grid; gap: 0.75rem; border-bottom: 3px dashed #b9b3a0; }
+.ticket ul { list-style: none; padding: 0; } .ticket p { color: #59646a; } .late p { color: var(--fire); font-weight: 600; }
+.empty { padding: 3rem 0; } .note { min-height: 1.5em; margin-top: 1.5rem; }

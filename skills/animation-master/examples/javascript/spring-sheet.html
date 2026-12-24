@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hoja arrastrable con muelle: velocidad heredada, interrupción y alternativa sin arrastre</title>
+<!--
+  Qué enseña
+  · Un muelle analítico de 6 líneas: no hace falta una librería para que un gesto se sienta físico.
+  · Al soltar, el muelle hereda la velocidad del dedo y el destino se elige por proyección, no por cercanía.
+  · Se puede agarrar en pleno vuelo: posición y velocidad continúan sin salto.
+  · Goma en los límites, pointer capture, touch-action, y botón + teclado equivalentes (WCAG 2.5.7).
+-->
+<style>
+  :root { --asphalt: #20242b; --paper: #fbfaf7; --line3: #ffd23c; --ink: #15181d; --soft: #60666f; }
+  * { box-sizing: border-box; margin: 0; }
+  body { height: 100dvh; overflow: hidden; background: #dfe5df; color: var(--ink); font: 400 1rem/1.45 "Segoe UI", system-ui, sans-serif; }
+  .map { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .sheet { position: absolute; inset: auto 0 0; height: 88dvh; max-width: 560px; margin-inline: auto; background: var(--paper); border-radius: 18px 18px 0 0; box-shadow: 0 -6px 30px rgb(21 24 29 / 0.18); display: grid; grid-template-rows: auto 1fr; will-change: transform; }
+  .grab { touch-action: none; cursor: grab; padding: 0 1.25rem 0.9rem; user-select: none; } .grab:active { cursor: grabbing; }
+  .handle { display: block; width: 100%; min-height: 32px; border: 0; background: none; cursor: inherit; touch-action: none; }
+  .handle::before { content: ""; display: block; width: 44px; height: 5px; border-radius: 3px; margin: auto; background: #b9bdb8; }
+  .handle:focus-visible { outline: 3px solid #1b5fd0; outline-offset: -4px; border-radius: 12px; }
+  h1 { font-size: 1.375rem; letter-spacing: -0.01em; } .next { display: flex; justify-content: space-between; color: var(--soft); }
+  ol { list-style: none; padding: 0.5rem 1.25rem 2rem; overflow-y: auto; overscroll-behavior: contain; }
+  li { display: flex; justify-content: space-between; padding: 0.85rem 0 0.85rem 1.75rem; border-left: 4px solid var(--line3); position: relative; }
+  li::before { content: ""; position: absolute; left: -9px; top: 1.2rem; width: 10px; height: 10px; border-radius: 50%; background: var(--paper); border: 2px solid var(--ink); }
+  li span:last-child { color: var(--soft); font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body>
+<svg class="map" viewBox="0 0 800 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g stroke="#fff" stroke-width="16" fill="none"><path d="M-20 200 820 90M-20 420 820 330M-20 660 820 610M160-20 240 920M420-20 460 920M640-20 700 920"/></g><path d="M-20 300 230 268 250 440 450 400 470 640 820 590" stroke="#ffd23c" stroke-width="10" fill="none" stroke-linejoin="round"/><circle cx="450" cy="400" r="13" fill="#15181d"/></svg>
+<section class="sheet" id="sheet" aria-label="Paradas de la línea 3">
+  <div class="grab" id="grab"><button class="handle" id="handle" aria-expanded="false" aria-controls="stops" aria-label="Ver todas las paradas"></button><h1>Línea 3, Moncloa</h1><p class="next"><span>Próximo en Embajadores</span><strong>2 min</strong></p></div>
+  <ol id="stops" tabindex="-1"></ol>
+</section>
+<script type="module">
+stops.innerHTML = ['Embajadores', 'Lavapiés', 'Sol', 'Callao', 'Plaza de España', 'Ventura Rodríguez', 'Argüelles', 'Moncloa'].map((s, i) => `<li><span>${s}</span><span>${2 + i * 2} min</span></li>`).join('');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+const H = () => sheet.offsetHeight;
+const snaps = () => { const h = H(); return { full: 0, half: h - Math.min(h * 0.55, 420), peek: h - grab.offsetHeight }; };
+let y = 0, v = 0, raf = 0, at = 'peek';                       // y en px, v en px/s: una sola fuente de verdad
+const draw = () => { sheet.style.transform = `translate3d(0,${y}px,0)`; };
+
+function springTo(name, v0 = v) {
+  const target = snaps()[name]; at = name;
+  handle.setAttribute('aria-expanded', String(name !== 'peek')); handle.setAttribute('aria-label', name === 'peek' ? 'Ver todas las paradas' : 'Recoger la lista de paradas');
+  cancelAnimationFrame(raf);
+  if (reduce.matches) { y = target; v = 0; draw(); sheet.animate([{ opacity: 0.4 }, { opacity: 1 }], 160); return; }
+  // Amortiguado crítico salvo que el dedo traiga impulso: el rebote se gana, no se regala.
+  const w = 19, z = Math.abs(v0) > 900 ? 0.82 : 1, x0 = y - target, wd = w * Math.sqrt(Math.max(1e-6, 1 - z * z)); let t0;
+  const pos = (t) => z < 1 ? Math.exp(-z * w * t) * (x0 * Math.cos(wd * t) + ((v0 + z * w * x0) / wd) * Math.sin(wd * t)) : Math.exp(-w * t) * (x0 + (v0 + w * x0) * t);
+  const tick = (now) => {
+    t0 ??= now; const t = (now - t0) / 1000, p = pos(t);        // función del tiempo: igual a 60 que a 120 Hz
+    v = (pos(t + 0.001) - p) / 0.001; y = target + p; draw();
+    if (Math.abs(p) < 0.3 && Math.abs(v) < 8) { y = target; v = 0; draw(); } else raf = requestAnimationFrame(tick);
+  };
+  raf = requestAnimationFrame(tick);
+}
+const rubber = (o, d) => (o * d * 0.55) / (d + 0.55 * Math.abs(o));
+
+let drag = null;
+grab.addEventListener('pointerdown', (e) => { if (e.button) return; cancelAnimationFrame(raf); grab.setPointerCapture(e.pointerId); drag = { id: e.pointerId, from: y, py: e.clientY, moved: false, log: [[e.timeStamp, e.clientY]] }; });
+grab.addEventListener('pointermove', (e) => {
+  if (drag?.id !== e.pointerId) return;
+  const d = e.clientY - drag.py; if (Math.abs(d) > 4) drag.moved = true;
+  drag.log.push([e.timeStamp, e.clientY]); while (drag.log.length > 2 && e.timeStamp - drag.log[0][0] > 80) drag.log.shift();
+  const s = snaps(), raw = drag.from + d; y = raw < s.full ? rubber(raw, H()) : raw > s.peek ? s.peek + rubber(raw - s.peek, H()) : raw; draw();
+});
+const end = (e) => {
+  if (drag?.id !== e.pointerId) return; const { log, moved } = drag; drag = null;
+  const [t0, p0] = log[0], [t1, p1] = log.at(-1), stale = e.timeStamp - t1 > 60;      // si paró antes de soltar no hay impulso
+  v = stale || t1 === t0 ? 0 : ((p1 - p0) / (t1 - t0)) * 1000;
+  if (!moved) { springTo(at, 0); return; }
+  const s = snaps(), land = y + v * 0.18;                      // dónde caería si siguiera rodando
+  springTo(Object.keys(s).reduce((a, b) => (Math.abs(s[b] - land) < Math.abs(s[a] - land) ? b : a)));
+  suppress = true; setTimeout(() => { suppress = false; }, 0);
+};
+let suppress = false;
+grab.addEventListener('pointerup', end); grab.addEventListener('pointercancel', end);
+handle.addEventListener('click', () => { if (!suppress) springTo(at === 'peek' ? 'half' : at === 'half' ? 'full' : 'peek', 0); });
+handle.addEventListener('keydown', (e) => { const o = ['full', 'half', 'peek'], i = o.indexOf(at); const n = { ArrowUp: o[i - 1], ArrowDown: o[i + 1], Escape: 'peek' }[e.key]; if (n) { e.preventDefault(); springTo(n, 0); } });
+const rest = () => { cancelAnimationFrame(raf); y = snaps()[at]; v = 0; draw(); };
+rest(); addEventListener('resize', rest);
+</script>
+</body>
+</html>

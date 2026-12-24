@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trazo SVG controlable: una etapa ciclista que se reproduce, se pausa y se recorre a mano (WAAPI)</title>
+<!--
+  Qué enseña
+  · pathLength="1" evita medir: dasharray 1 y dashoffset 1 -> 0 dibuja cualquier trazado.
+  · Varias animaciones, un solo reloj: el control deslizante escribe currentTime en todas.
+  · offset-path mueve al corredor por el MISMO trazado que se dibuja; no puede desincronizarse.
+  · linear() con paradas propias: sube despacio y baja rápido, porque eso es lo que hace un ciclista.
+  · Reduced motion: la etapa aparece completa y el control sigue sirviendo para explorarla.
+-->
+<style>
+  :root { --road: #16325c; --climb: #e2562d; --sky: #e6eef5; --ink: #0f1c30; }
+  * { box-sizing: border-box; margin: 0; }
+  body { min-height: 100svh; display: grid; align-content: center; background: var(--sky); color: var(--ink); font: 400 1.0625rem/1.5 "Franklin Gothic Medium", "Arial Narrow", Arial, sans-serif; padding: clamp(1rem, 4vw, 4rem); }
+  h1 { font-size: clamp(1.75rem, 5vw, 4rem); line-height: 1; text-transform: none; letter-spacing: -0.01em; }
+  svg { width: 100%; height: auto; margin: 1.5rem 0 0.5rem; overflow: visible; }
+  .ghost { fill: none; stroke: var(--road); opacity: 0.18; stroke-width: 3; }
+  .road { fill: none; stroke: var(--climb); stroke-width: 6; stroke-linejoin: round; stroke-dasharray: 1 1.01; }
+  .peak text { font-size: 17px; fill: var(--ink); } .peak line { stroke: var(--ink); stroke-width: 1.5; }
+    .flag { fill: var(--climb); transform-box: fill-box; transform-origin: 0 50%; }
+  .rider { offset-rotate: 0deg; } .rider circle { fill: var(--ink); stroke: var(--sky); stroke-width: 4; }
+  .panel { display: grid; grid-template-columns: auto 1fr auto; gap: 1rem; align-items: center; }
+  button { font: inherit; min-width: 8rem; min-height: 44px; border: 0; background: var(--ink); color: #fff; cursor: pointer; }
+  input { width: 100%; accent-color: var(--climb); min-height: 44px; } :focus-visible { outline: 3px solid var(--climb); outline-offset: 3px; }
+  output { font-variant-numeric: tabular-nums; min-width: 9ch; text-align: right; }
+  @media (max-width: 560px) { .panel { grid-template-columns: auto 1fr; } input { grid-column: 1 / -1; order: 3; } .peak text { font-size: 30px; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Etapa 14: Cangas, Lagos de Covadonga</h1>
+  <svg viewBox="0 0 1000 380" role="img" aria-label="Perfil de la etapa: dos puertos y final en alto a 1.134 metros"><path class="ghost"/><path class="road" pathLength="1"/>
+    <g class="peak" data-at="0.36"><line x1="330" y1="150" x2="330" y2="112"/><path class="flag" d="M330 112h30l-9 9 9 9h-30z"/><text x="330" y="100" text-anchor="middle">Mirador del Fito, 1ª</text></g>
+    <g class="peak" data-at="0.955"><line x1="962" y1="42" x2="962" y2="14"/><path class="flag" d="M962 14h30l-9 9 9 9h-30z"/><text x="962" y="4" text-anchor="end">Lagos, especial</text></g>
+    <g class="rider"><circle r="10"/></g></svg>
+  <div class="panel"><button id="play" type="button">Reproducir</button><input id="seek" type="range" min="0" max="1000" value="0" aria-label="Kilómetro de la etapa"><output id="km" for="seek">km 0</output></div>
+</main>
+<script type="module">
+const D = 'M20 330 L120 322 L180 300 L240 236 L330 150 L400 250 L470 316 L600 322 L680 306 L760 268 L820 190 L870 128 L905 142 L962 42';
+document.querySelectorAll('.ghost, .road').forEach((p) => p.setAttribute('d', D));
+const rider = document.querySelector('.rider'), road = document.querySelector('.road'); rider.style.offsetPath = `path("${D}")`;
+const DURATION = 5200, KM = 178, reduce = matchMedia('(prefers-reduced-motion: reduce)');
+const pace = CSS.supports('transition-timing-function', 'linear(0, 1)') ? 'linear(0, 0.12 9%, 0.36 41%, 0.52 50%, 0.66 60%, 0.8 71%, 0.88 88%, 1)' : 'linear';
+const opts = { duration: DURATION, easing: pace, fill: 'both' };
+const anims = [road.animate({ strokeDashoffset: [1, 0] }, opts), rider.animate({ offsetDistance: ['0%', '100%'] }, opts)];
+const master = anims[0]; anims.forEach((a) => a.pause());
+// Los nombres se leen siempre; lo que se anima es la bandera, al coronar. Se invierte la curva una vez: no se adivinan delays.
+const progressAt = (ms) => { const keep = master.currentTime; master.currentTime = ms; const p = master.effect.getComputedTiming().progress; master.currentTime = keep; return p; };
+document.querySelectorAll('.peak').forEach((g) => { let t = 0; while (t < DURATION && progressAt(t) < +g.dataset.at) t += 40; const a = g.querySelector('.flag').animate({ transform: ['scaleX(0)', 'scaleX(1)'] }, { duration: 260, delay: Math.min(t, DURATION - 260), fill: 'both', easing: 'ease-out' }); a.pause(); anims.push(a); });
+
+let raf = 0;
+const paint = () => { const p = master.effect.getComputedTiming().progress ?? 0; km.value = `km ${Math.round(p * KM)}`; seek.setAttribute('aria-valuetext', km.value); };
+const seekTo = (ms) => { anims.forEach((a) => { a.currentTime = ms; }); seek.value = (ms / DURATION) * 1000; paint(); };
+const loop = () => { seek.value = (master.currentTime / DURATION) * 1000; paint(); if (master.playState === 'running') raf = requestAnimationFrame(loop); else play.textContent = 'Repetir'; };
+const pause = () => { anims.forEach((a) => a.pause()); cancelAnimationFrame(raf); play.textContent = 'Continuar'; };
+play.addEventListener('click', () => { if (master.playState === 'running') return pause(); if (master.currentTime >= DURATION) seekTo(0); anims.forEach((a) => a.play()); play.textContent = 'Pausar'; raf = requestAnimationFrame(loop); });
+seek.addEventListener('input', () => { pause(); seekTo((seek.value / 1000) * DURATION); });
+seekTo(reduce.matches ? DURATION : 0); if (reduce.matches) play.hidden = true;
+</script>
+</body>
+</html>

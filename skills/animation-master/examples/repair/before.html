@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reparación, antes: la cesta de la huerta</title>
+<style>
+  :root { --leaf: #2f5d34; --soil: #2a211b; --linen: #f1efe4; --beet: #8c2146; }
+  * { box-sizing: border-box; margin: 0; } [hidden] { display: none !important; }
+  body { background: var(--linen); color: var(--soil); font: 400 1.0625rem/1.55 "Trebuchet MS", "Segoe UI", sans-serif; }
+  .page { overflow-x: hidden; padding: clamp(1rem, 4vw, 3rem); }
+  .layout { display: grid; grid-template-columns: 1fr 17rem; gap: 3rem; max-width: 72rem; margin: 0 auto; }
+  h1 { font-size: clamp(2rem, 5vw, 3.25rem); line-height: 1.1; margin-bottom: 2rem; }
+  button { font: inherit; font-weight: 600; min-height: 44px; padding: 0 1.1rem; border: 0; border-radius: 6px; background: var(--leaf); color: #fff; cursor: pointer; }
+  .summary { position: sticky; top: 1.5rem; align-self: start; border-top: 4px solid var(--beet); padding-top: 1rem; display: grid; gap: 1rem; }
+  .farm { display: grid; gap: 1rem; padding: 2rem 0; border-top: 1px solid #c9c4ae; opacity: 0; transform: translateY(24px); transition: opacity .6s ease, transform .6s ease; }
+  .farm.seen { opacity: 1; transform: none; }
+  .crop { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: .9rem 1rem; background: #fff; border-radius: 6px; transition: all .3s ease; }
+  .crop:hover { transform: translateX(6px); }
+  .panel { position: fixed; top: 0; left: 100%; width: min(24rem, 100vw); height: 100dvh; background: #fff; padding: 1.5rem; display: grid; align-content: start; gap: 1rem; transition: all .5s ease-in; }
+  .panel.open { left: calc(100% - min(24rem, 100vw)); }
+  @media (max-width: 760px) { .layout { grid-template-columns: 1fr; } .crop { flex-direction: column; align-items: stretch; } }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+</head>
+<body>
+<div class="page"><div class="layout">
+  <main><h1>Esta semana sale de tres fincas</h1><div id="farms"></div></main>
+  <aside class="summary"><h2>Tu cesta</h2><p id="count">0 productos</p><button id="open">Revisar cesta</button></aside>
+</div></div>
+<section class="panel" id="panel" aria-label="Tu cesta" hidden><button id="close">Cerrar</button><ul id="items"></ul></section>
+<script type="module">
+const FARMS = { 'El Soto, Aranjuez': ['Puerro', 'Acelga', 'Nabo', 'Repollo', 'Escarola', 'Calabaza', 'Coliflor', 'Ajo tierno', 'Zanahoria morada', 'Apio'], 'La Vega Baja, Orihuela': ['Alcachofa', 'Haba', 'Limón', 'Granada', 'Brócoli', 'Boniato', 'Naranja', 'Perejil', 'Rábano', 'Guisante'], 'Huerta del Sil, Ponferrada': ['Berza', 'Manzana reineta', 'Castaña', 'Pera conferencia', 'Patata kennebec', 'Cebolla', 'Grelo', 'Nuez', 'Remolacha', 'Kiwi'] };
+farms.innerHTML = Object.entries(FARMS).map(([f, crops]) => `<section class="farm"><h2>${f}</h2>${crops.map((c) => `<div class="crop"><span>${c}</span><button data-add="${c}">Añadir</button></div>`).join('')}</section>`).join('');
+const basket = [];
+const render = () => { count.textContent = `${basket.length} productos`; items.innerHTML = basket.map((b) => `<li>${b}</li>`).join('') || '<li>Aún no hay nada</li>'; };
+render();
+
+const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) e.target.classList.add('seen'); }), { threshold: 0.6 });
+document.querySelectorAll('.farm').forEach((f) => io.observe(f));
+
+farms.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-add]'); if (!b) return;
+  basket.push(b.dataset.add); render();
+  const row = b.closest('.crop');
+  row.style.transform = 'scale(1.03)';
+  setTimeout(() => { row.style.transform = 'scale(1)'; }, 200);
+});
+
+function openPanel() {
+  panel.hidden = false;
+  panel.offsetWidth;
+  panel.classList.add('open');
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closePanel(); });
+}
+function closePanel() {
+  panel.classList.remove('open');
+  setTimeout(() => { panel.hidden = true; }, 500);
+}
+document.getElementById('open').addEventListener('click', openPanel);
+document.getElementById('close').addEventListener('click', closePanel);
+</script>
+</body>
+</html>

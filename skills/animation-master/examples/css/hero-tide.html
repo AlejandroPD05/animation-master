@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hero coreografiado: el titular emerge de la línea de agua (solo CSS)</title>
+<!--
+  Qué enseña
+  · Una sola idea para toda la entrada: la marea sube. Línea -> titular -> dato. Nada más se mueve.
+  · Los solapes se calculan con variables: cambiar --beat reescala la secuencia entera.
+  · Sin JavaScript: si la animación no corre, el contenido está ahí (el estado base es el final).
+  · Reduced motion: mismo orden de lectura con fundido breve, sin desplazamiento.
+-->
+<style>
+  :root {
+    --sea: #0d3b3f; --foam: #e9efe6; --rust: #d9572b; --mist: #8fb0a9;
+    --beat: 140ms;                                   /* unidad rítmica de la secuencia */
+    --rise: cubic-bezier(0.16, 1, 0.3, 1);           /* llega con decisión y se posa */
+    --draw: cubic-bezier(0.65, 0, 0.35, 1);          /* recorrido visible de principio a fin */
+  }
+  * { box-sizing: border-box; margin: 0; }
+  body { background: var(--sea); color: var(--foam); font: 400 1.0625rem/1.5 "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; }
+  .hero { min-height: 100svh; display: grid; grid-template-rows: auto 1fr auto; padding: clamp(1.25rem, 4vw, 3.5rem); overflow: clip; }
+  .top { display: flex; justify-content: space-between; gap: 1rem; color: var(--mist); }
+  .top a { color: inherit; text-underline-offset: 0.3em; }
+  .stage { align-self: end; }
+  h1 { font-weight: 400; font-size: clamp(3rem, 11.5vw, 10.5rem); line-height: 0.95; letter-spacing: -0.035em; text-wrap: balance; }
+  .line { display: block; overflow: clip; overflow-clip-margin: 0.04em; padding-block: 0.06em 0.14em; margin-block: -0.06em -0.14em; }
+  .line > span { display: block; }
+  .water { display: block; width: 100%; height: clamp(48px, 9vw, 120px); margin-top: clamp(0.5rem, 2vw, 1.5rem); overflow: visible; }
+  .water path { fill: none; stroke: var(--mist); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+  .water .buoy { stroke: var(--rust); stroke-width: 15; stroke-linecap: round; } /* punto redondo aunque el SVG se estire */
+  .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); gap: 1rem 2rem; margin-top: 1.5rem; }
+  .facts dt { color: var(--mist); } .facts dd { margin: 0; font-size: 1.5rem; font-variant-numeric: tabular-nums; }
+
+  /* La coreografía vive entera aquí. Fuera de este bloque la página ya está terminada. */
+  @media (prefers-reduced-motion: no-preference) {
+    /* 1. La línea de agua se dibuja: establece el horizonte del que sale todo.
+       Se revela con clip-path y no con dashoffset: non-scaling-stroke mide los guiones en px de pantalla
+       y anula pathLength="1", así que el trazo quedaría cortado. */
+    .water { animation: draw 1100ms var(--draw) both; }
+    @keyframes draw { from { clip-path: inset(-60px 100% -60px 0); } to { clip-path: inset(-60px -12px -60px 0); } }
+    /* 2. El titular emerge, de la línea más cercana al agua hacia arriba. Entra antes de que acabe el trazo. */
+    .line > span { animation: emerge 900ms var(--rise) both; animation-delay: calc(var(--beat) * (3 + var(--from-water))); }
+    @keyframes emerge { from { transform: translateY(112%); } }
+    /* 3. La boya cae en la hora actual: único acento de color, único rebote. */
+    .water .buoy { transform-box: fill-box; transform-origin: center; animation: buoy 620ms cubic-bezier(0.34, 1.56, 0.64, 1) both; animation-delay: calc(var(--beat) * 7); }
+    @keyframes buoy { from { transform: translateY(-46px) scale(0.2); opacity: 0; } }
+    /* 4. Los datos llegan juntos: son un bloque, no una lista que haya que presentar uno a uno. */
+    .facts { animation: settle 500ms ease-out both; animation-delay: calc(var(--beat) * 8); }
+    @keyframes settle { from { opacity: 0; } }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    h1, .water, .facts { animation: settle-calm 260ms ease-out both; }
+    @keyframes settle-calm { from { opacity: 0; } }
+  }
+</style>
+</head>
+<body>
+<header class="hero">
+  <p class="top"><span>Almanaque de mareas de Ribadesella</span><a href="#hoy">Consultar otro día</a></p>
+  <div class="stage">
+    <h1>
+      <span class="line" style="--from-water: 2"><span>Sal cuando</span></span>
+      <span class="line" style="--from-water: 1"><span>el agua</span></span>
+      <span class="line" style="--from-water: 0"><span>te lleve</span></span>
+    </h1>
+    <svg class="water" viewBox="0 0 1200 100" preserveAspectRatio="none" role="img" aria-label="Curva de marea: pleamar a las 14:20">
+      <path d="M0 62 C 120 62 160 20 300 20 S 480 84 620 84 S 800 14 940 14 S 1100 62 1200 62"/>
+      <path class="buoy" d="M940 14h.001"/>
+    </svg>
+    <dl class="facts" id="hoy">
+      <div><dt>Pleamar</dt><dd>14:20, 4,1 m</dd></div>
+      <div><dt>Bajamar</dt><dd>20:35, 0,9 m</dd></div>
+      <div><dt>Salida recomendada</dt><dd>13:40</dd></div>
+    </dl>
+  </div>
+</header>
+</body>
+</html>

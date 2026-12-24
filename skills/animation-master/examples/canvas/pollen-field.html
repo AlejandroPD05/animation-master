@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fondo interactivo con partículas: polen que responde al aire del cursor (Canvas 2D)</title>
+<!--
+  Qué enseña
+  · La interacción significa algo: el cursor es viento, el polen inercia. Sin puntero también está vivo, en calma.
+  · Paso fijo de simulación + tiempo real: se mueve igual a 60, 120 o 30 Hz.
+  · DPR limitado a 2 y densidad por área: un móvil dibuja menos, no lo mismo más pequeño.
+  · Se detiene fuera de pantalla y con la pestaña oculta. Calidad adaptable si el equipo no llega.
+  · Botón de pausa (WCAG 2.2.2) y un fotograma fijo y compuesto con reduced motion.
+-->
+<style>
+  :root { --dusk: #27304a; --pollen: #f4c95d; --cream: #f7f1e3; }
+  * { box-sizing: border-box; margin: 0; }
+  body { background: var(--dusk); color: var(--cream); font: 400 1.125rem/1.6 Candara, Optima, "Segoe UI", sans-serif; }
+  .field { position: relative; min-height: 100svh; display: grid; align-content: end; padding: clamp(1.25rem, 5vw, 4.5rem); isolation: isolate; }
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; }
+  h1 { font-size: clamp(2.5rem, 7vw, 6rem); line-height: 1; font-weight: 400; max-width: 14ch; letter-spacing: -0.02em; }
+  p { max-width: 44ch; margin-top: 1rem; }
+  button { font: inherit; justify-self: start; margin-top: 1.5rem; min-height: 44px; padding: 0.5rem 1.1rem; background: none; color: inherit; border: 1.5px solid currentColor; border-radius: 999px; cursor: pointer; }
+  :focus-visible { outline: 3px solid var(--pollen); outline-offset: 3px; }
+  .after { min-height: 60svh; padding: clamp(1.25rem, 5vw, 4.5rem); background: var(--cream); color: var(--dusk); }
+</style>
+</head>
+<body>
+<section class="field" id="field"><canvas id="cv" aria-hidden="true"></canvas><h1>Hoy vuela el olivo</h1><p>Nivel alto en Jaén: 412 granos por metro cúbico. Mueve el aire y verás por qué cerrar la ventana a mediodía ayuda.</p><button id="toggle" type="button">Detener el aire</button></section>
+<section class="after"><p>Previsión de los próximos cuatro días y consejos para alérgicos.</p></section>
+<script type="module">
+const ctx = cv.getContext('2d'), reduce = matchMedia('(prefers-reduced-motion: reduce)');
+const STEP = 1 / 60, MAX_CATCHUP = 0.1; let W = 0, H = 0, dpr = 1, quality = 1, N = 0;
+let px, py, vx, vy, size, depth; const wind = { x: 0, y: 0, vx: 0, vy: 0, on: 0 };
+let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;      // semilla fija: composición reproducible y testeable
+
+function resize() {
+  const r = field.getBoundingClientRect(); if (Math.round(r.width) === W && Math.abs(r.height - H) < 1) return;
+  const ow = W || r.width, oh = H || r.height; W = Math.round(r.width); H = r.height; dpr = Math.min(devicePixelRatio || 1, 2) * quality;
+  cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+  const n = Math.round(Math.min(420, (W * H) / 3600)), old = N; N = n;
+  if (old) { for (let i = 0; i < Math.min(old, n); i++) { px[i] *= W / ow; py[i] *= H / oh; } if (n <= old) { draw(); return; } }
+  const keep = old ? [px, py, vx, vy, size, depth] : null; [px, py, vx, vy, size, depth] = Array.from({ length: 6 }, () => new Float32Array(n));
+  keep?.forEach((a, k) => [px, py, vx, vy, size, depth][k].set(a));
+  for (let i = old; i < n; i++) { depth[i] = rnd() ** 2; px[i] = rnd() * W; py[i] = H * (1 - rnd() ** 0.7 * 0.95); size[i] = 1.2 + depth[i] * 5.5; }
+  draw();
+}
+let clock = 0;
+function step(dt) {
+  clock += dt; wind.on *= Math.exp(-dt * 1.6); const R = Math.min(260, W * 0.35);
+  for (let i = 0; i < N; i++) {
+    const k = 0.35 + depth[i];                                       // lo cercano pesa y se mueve más: profundidad sin z
+    let ax = Math.sin(clock * 0.31 + py[i] * 0.006) * 9 * k + 5 * k, ay = Math.cos(clock * 0.23 + px[i] * 0.005) * 7 * k - 1.5 * k;
+    const dx = px[i] - wind.x, dy = py[i] - wind.y, d2 = dx * dx + dy * dy;
+    if (wind.on > 0.02 && d2 < R * R) { const f = (1 - Math.sqrt(d2) / R) ** 2 * wind.on * k; ax += wind.vx * f * 2.4; ay += wind.vy * f * 2.4; }
+    const drag = Math.exp(-dt * 1.5); vx[i] = (vx[i] + ax * dt) * drag; vy[i] = (vy[i] + ay * dt) * drag; px[i] += vx[i] * dt; py[i] += vy[i] * dt;
+    const m = 12; if (px[i] > W + m) px[i] = -m; else if (px[i] < -m) px[i] = W + m; if (py[i] > H + m) py[i] = -m; else if (py[i] < -m) py[i] = H + m;
+  }
+}
+function draw() {
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
+  for (let band = 0; band < 4; band++) {                             // 4 lotes = 4 cambios de estado, no uno por partícula
+    ctx.beginPath(); ctx.fillStyle = `rgb(244 201 93 / ${0.22 + band * 0.22})`;
+    for (let i = 0; i < N; i++) if (Math.min(3, (depth[i] * 4) | 0) === band) { ctx.moveTo(px[i] + size[i], py[i]); ctx.arc(px[i], py[i], size[i], 0, 6.2832); }
+    ctx.fill();
+  }
+}
+let raf = 0, last = 0, acc = 0, visible = true, paused = false, slow = 0;
+function frame(now) {
+  const dt = Math.min(MAX_CATCHUP, last ? (now - last) / 1000 : STEP); last = now; acc += dt;
+  const t0 = performance.now(); while (acc >= STEP) { step(STEP); acc -= STEP; } draw();
+  slow = performance.now() - t0 > 7 ? slow + 1 : Math.max(0, slow - 1);
+  if (slow > 40 && quality > 0.5) { quality *= 0.75; slow = 0; W = 0; resize(); }
+  raf = requestAnimationFrame(frame);
+}
+function sync() { const go = visible && !paused && !document.hidden && !reduce.matches; if (go && !raf) { last = 0; raf = requestAnimationFrame(frame); } if (!go && raf) { cancelAnimationFrame(raf); raf = 0; } toggle.hidden = reduce.matches; }
+let lx = 0, ly = 0, lt = 0;
+field.addEventListener('pointermove', (e) => { const r = field.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, dt = (e.timeStamp - lt) / 1000; if (dt > 0 && dt < 0.12) { const c = (v) => Math.max(-900, Math.min(900, v)); wind.vx = c((x - lx) / dt); wind.vy = c((y - ly) / dt); wind.on = 1; } wind.x = lx = x; wind.y = ly = y; lt = e.timeStamp; }, { passive: true });
+toggle.addEventListener('click', () => { paused = !paused; toggle.textContent = paused ? 'Soltar el aire' : 'Detener el aire'; sync(); });
+new IntersectionObserver((es) => { visible = es.at(-1).isIntersecting; sync(); }).observe(field);
+new ResizeObserver(resize).observe(field); document.addEventListener('visibilitychange', sync); reduce.addEventListener('change', sync); resize(); sync();
+</script>
+</body>
+</html>

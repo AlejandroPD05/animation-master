@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Transición de página con elemento compartido y lista que se reordena (View Transitions)</title>
+<!--
+  Qué enseña
+  · Lista -> ficha -> lista: la semilla pulsada ES la de la ficha, así que viaja. El resto solo funde.
+  · El nombre compartido se pone a UN elemento y se retira al terminar: dos nombres iguales anulan la transición.
+  · Filtrar: match-element mueve cada fila a su nuevo sitio; el escalonado se limita para que nadie espere.
+  · URL real, botón atrás, foco y título correctos aunque la transición se salte o no exista.
+  · El cambio de estado vive en el callback, que se ejecuta siempre; ready puede rechazar y se captura.
+-->
+<style>
+  :root { --soil: #3a2a1d; --husk: #efe7d2; --leaf: #4d6b2f; --rule: #cdbf9f; }
+  * { box-sizing: border-box; margin: 0; }
+  body { background: var(--husk); color: var(--soil); font: 400 1.0625rem/1.5 "Gill Sans", "Gill Sans MT", Calibri, sans-serif; min-height: 100svh; }
+  main { max-width: 1080px; margin: auto; padding: clamp(1.25rem, 4vw, 3rem); }
+  h1 { font-size: clamp(2rem, 5vw, 3.75rem); line-height: 1.05; letter-spacing: -0.02em; font-weight: 600; width: fit-content; outline: none; }
+  .filters { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 1.5rem 0; }
+  button { font: inherit; color: inherit; background: none; border: 1.5px solid var(--soil); border-radius: 4px; padding: 0.5rem 1rem; min-height: 44px; cursor: pointer; }
+  button[aria-pressed="true"] { background: var(--soil); color: var(--husk); }
+  :focus-visible { outline: 3px solid var(--leaf); outline-offset: 3px; }
+  .list { list-style: none; padding: 0; border-top: 1.5px solid var(--soil); }
+  .list li { border-bottom: 1px solid var(--rule); }
+  .list a { display: grid; grid-template-columns: 84px 1fr auto; gap: 1.25rem; align-items: center; padding: 0.75rem 0; color: inherit; text-decoration: none; }
+  .list a:hover strong { text-decoration: underline; text-underline-offset: 0.2em; }
+  .list strong { display: block; font-size: 1.25rem; } .when { color: var(--leaf); }
+  .seed { display: block; width: 84px; height: 84px; }
+  .page { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(1.5rem, 5vw, 4rem); align-items: center; min-height: 76svh; }
+  .page .seed { width: min(100%, 460px); height: auto; aspect-ratio: 1; }
+  .page p { max-width: 46ch; margin-top: 1rem; } .back { display: inline-block; margin-bottom: 1.5rem; color: inherit; }
+  @media (max-width: 700px) { .page { grid-template-columns: 1fr; align-items: start; } .page .seed { width: 62vw; } }
+
+  ::view-transition { pointer-events: none; }                       /* no se tragan clics de lo que no viaja */
+  ::view-transition-group(*) { animation-duration: 420ms; animation-timing-function: cubic-bezier(0.3, 0, 0.1, 1); }
+  ::view-transition-old(root) { animation: 120ms ease-in both fade-out; }
+  ::view-transition-new(root) { animation: 260ms ease-out 100ms both fade-in; }
+  @keyframes fade-out { to { opacity: 0; } } @keyframes fade-in { from { opacity: 0; } }
+  .list li { view-transition-class: row; }
+  .filtering .list li { view-transition-name: match-element; }      /* solo durante el filtrado: pocos nombres vivos */
+  ::view-transition-group(.row) { animation-duration: 320ms; }
+  ::view-transition-old(.row):only-child { animation: 110ms ease-in both fade-out; }
+  ::view-transition-new(.row):only-child { animation: 220ms ease-out 140ms both fade-in; }
+  @media (prefers-reduced-motion: reduce) {                          /* nada viaja; se conserva un fundido corto */
+    ::view-transition-group(*) { animation: none; }
+    ::view-transition-old(*) { animation: 90ms linear both fade-out; } ::view-transition-new(*) { animation: 140ms linear both fade-in; }
+  }
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script type="module">
+const SEEDS = [
+  { id: 'judion', name: 'Judión de La Granja', when: 'mayo', use: 'legumbre', a: '#f2ead6', b: '#8a5a3a', d: 'M20 58C12 30 38 12 62 22s30 40 10 56S26 80 20 58Z', text: 'Grande y mantecoso. Necesita tutor de dos metros y noches frescas para cuajar.' },
+  { id: 'calabaza', name: 'Calabaza de cabello', when: 'abril', use: 'fruto', a: '#e8c76b', b: '#a06a1c', d: 'M50 10C74 24 82 58 50 90 18 58 26 24 50 10Z', text: 'Rastrera y generosa: una planta ocupa seis metros. Se guarda entera hasta marzo.' },
+  { id: 'garbanzo', name: 'Garbanzo pedrosillano', when: 'marzo', use: 'legumbre', a: '#d9a55f', b: '#7c4f22', d: 'M30 24C44 8 78 18 82 46S62 88 40 82 14 44 30 24Z', text: 'Pequeño, liso, de piel que no se suelta. Aguanta la sequía mejor que ninguno.' },
+  { id: 'tomate', name: 'Tomate rosa de Barbastro', when: 'febrero', use: 'fruto', a: '#e9d3a8', b: '#b0574a', d: 'M50 18C76 14 88 40 78 62S42 88 26 70 26 22 50 18Z', text: 'Piel fina, casi sin acidez. Se siembra dentro de casa y sale al huerto en mayo.' },
+  { id: 'lenteja', name: 'Lenteja de La Armuña', when: 'noviembre', use: 'legumbre', a: '#a9b06a', b: '#5b6230', d: 'M12 50C20 26 80 26 88 50 80 74 20 74 12 50Z', text: 'Siembra de otoño y cosecha en julio. No necesita riego ni abono.' },
+];
+const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+const art = (s) => `<svg class="seed" viewBox="0 0 100 100" aria-hidden="true"><path d="${s.d}" fill="${s.a}" stroke="${s.b}" stroke-width="3"/><path d="M40 34c-6 8-8 18-4 28" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="5" stroke-linecap="round"/></svg>`;
+let use = 'todas';
+const views = {
+  list: () => `<h1 tabindex="-1">Banco de semillas</h1><div class="filters" role="group" aria-label="Tipo">${['todas', 'legumbre', 'fruto'].map((u) => `<button data-use="${u}" aria-pressed="${u === use}">${{ todas: 'Todas', legumbre: 'Legumbres', fruto: 'De fruto' }[u]}</button>`).join('')}</div><ul class="list">${SEEDS.map((s) => `<li data-id="${s.id}" ${use !== 'todas' && s.use !== use ? 'hidden' : ''}><a href="#${s.id}">${art(s)}<span><strong>${s.name}</strong>${s.use === 'fruto' ? 'De fruto' : 'Legumbre'}</span><span class="when">${s.when}</span></a></li>`).join('')}</ul>`,
+  seed: (s) => `<div class="page">${art(s)}<div><a class="back" href="#">Volver al banco</a><h1 tabindex="-1">${s.name}</h1><p>${s.text}</p><p class="when">Siembra: ${s.when}</p></div></div>`,
+};
+const find = (id) => SEEDS.find((s) => s.id === id);
+function render(id) { const s = find(id); app.innerHTML = s ? views.seed(s) : views.list(); document.title = s ? `${s.name}, banco de semillas` : 'Banco de semillas'; }
+const seedNode = (id) => app.querySelector(find(id) && app.querySelector('.page') ? '.page .seed' : `[data-id="${id}"] .seed`);
+
+/** Cambia el DOM con transición si se puede; sin ella el resultado final es idéntico. */
+async function swap(update, shared) {
+  if (!document.startViewTransition || document.hidden) { update(); return; }
+  const name = (n, v) => { if (n) n.style.viewTransitionName = v; };
+  const before = shared && seedNode(shared); if (!reduce.matches) name(before, 'seed');
+  const t = document.startViewTransition(() => { update(); if (!reduce.matches && shared) name(seedNode(shared), 'seed'); });
+  t.ready.catch(() => {});                                         // rechaza si se salta: es normal, no un error
+  await t.finished.catch(() => {}); if (shared) name(seedNode(shared), '');
+}
+let here = location.hash.slice(1), scrollList = 0; render(here);
+addEventListener('hashchange', async (e) => {
+  const next = location.hash.slice(1), shared = next || here; if (!here) scrollList = scrollY;
+  const skip = e.hasUAVisualTransition;                             // el gesto atrás de Safari ya anima por su cuenta
+  const update = () => { render(next); here = next; scrollTo({ top: next ? 0 : scrollList, behavior: 'instant' }); app.querySelector(next ? 'h1' : `[data-id="${shared}"] a`)?.focus({ preventScroll: true }); };
+  if (skip) update(); else await swap(update, find(shared) && shared);
+});
+app.addEventListener('click', async (e) => {
+  const b = e.target.closest('[data-use]'); if (!b) return; use = b.dataset.use;
+  document.documentElement.classList.add('filtering');
+  await swap(() => { app.querySelectorAll('[data-use]').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); app.querySelectorAll('li[data-id]').forEach((li) => { li.hidden = use !== 'todas' && find(li.dataset.id).use !== use; }); });
+  document.documentElement.classList.remove('filtering');
+});
+</script>
+</body>
+</html>

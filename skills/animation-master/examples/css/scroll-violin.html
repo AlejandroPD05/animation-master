@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scroll storytelling: un violín se monta con el scroll (ScrollTimeline nativo)</title>
+<!--
+  Qué enseña
+  · El scroll es el tiempo porque el contenido ES una secuencia. Si no hubiera pasos, no habría scrub.
+  · view-timeline con nombre + timeline-scope: el texto que pasa gobierna piezas que están en otra rama del DOM.
+  · Escritorio: figura fija y pasos que la montan. Móvil: figura compacta arriba, mismo relato, menos recorrido.
+  · Sin soporte de animation-timeline o con reduced motion: violín completo y texto legible, sin JS.
+  · Parallax responsive: una sola capa (la sombra) y con distancia relativa al viewport.
+-->
+<style>
+  :root { --paper: #f3ead7; --ink: #2b1a12; --varnish: #a4461d; --spruce: #e0b877; --ebony: #2a2320; }
+  * { box-sizing: border-box; margin: 0; }
+  body { background: var(--paper); color: var(--ink); font: 400 1.125rem/1.6 Georgia, "Times New Roman", serif; }
+  header { min-height: 78svh; display: grid; align-content: end; padding: clamp(1.25rem, 6vw, 6rem); gap: 1rem; }
+  h1 { font-size: clamp(2.75rem, 8vw, 7rem); line-height: 1; letter-spacing: -0.03em; font-weight: 400; max-width: 12ch; }
+  header p { max-width: 46ch; }
+  .story { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); padding-inline: clamp(1.25rem, 6vw, 6rem); gap: clamp(1rem, 5vw, 5rem); }
+  .bench { position: sticky; top: 0; height: 100svh; display: grid; place-items: center; }
+  .bench svg { height: min(84svh, 760px); width: auto; max-width: 100%; overflow: visible; }
+  .step { min-height: 100svh; display: grid; align-content: center; gap: 0.75rem; }
+  .step:last-child { min-height: 115svh; }
+  h2 { font-size: clamp(1.75rem, 3.4vw, 3rem); font-weight: 400; line-height: 1.1; letter-spacing: -0.02em; }
+  .step p { max-width: 38ch; }
+  footer { padding: 20svh clamp(1.25rem, 6vw, 6rem); font-size: 1.5rem; }
+  @media (max-width: 760px) {
+    .story { grid-template-columns: 1fr; gap: 0; }
+    .bench { height: 46svh; background: var(--paper); z-index: 1; }
+    .bench svg { height: 42svh; }
+    .step { min-height: 62svh; align-content: start; padding-top: 3rem; }
+    .step:last-child { min-height: 70svh; }
+  }
+  .part { transform-box: view-box; transform-origin: 150px 300px; }
+
+  @supports (animation-timeline: view()) and (animation-range: entry) and (timeline-scope: --a) {
+    @media (prefers-reduced-motion: no-preference) {
+      .story { timeline-scope: --back, --belly, --neck, --strings; }
+      .step:nth-child(1) { view-timeline: --back; }
+      .step:nth-child(2) { view-timeline: --belly; }
+      .step:nth-child(3) { view-timeline: --neck; }
+      .step:nth-child(4) { view-timeline: --strings; }
+      /* linear: el dedo ya pone la aceleración. El shorthand va ANTES de timeline y range porque los reinicia. */
+      .part, .string { animation: linear both; animation-range: entry 35% cover 48%; }
+      .back    { animation-name: lay;    animation-timeline: --back; }
+      .belly   { animation-name: close;  animation-timeline: --belly; }
+      .neck    { animation-name: slide;  animation-timeline: --neck; }
+      .string  { animation-name: string; animation-timeline: --strings; animation-range: entry calc(35% + var(--i) * 9%) cover calc(38% + var(--i) * 4%); }
+      .bridge  { animation-name: stand;  animation-timeline: --strings; animation-range: entry 20% entry 60%; }
+      @keyframes lay    { from { transform: translateY(14%) rotate(-5deg); opacity: 0; } 40% { opacity: 1; } }
+      @keyframes close  { from { transform: translateX(46%) rotate(7deg); opacity: 0; } 30% { opacity: 1; } }
+      @keyframes slide  { from { transform: translateY(-26%); opacity: 0; } 30% { opacity: 1; } }
+      @keyframes stand  { from { transform: scaleY(0); } }
+      @keyframes string { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+      .bridge { transform-origin: 150px 420px; }
+      .string { stroke-dasharray: 1; }
+      .shadow { animation: drift linear both; animation-timeline: scroll(root); }
+      @keyframes drift { from { transform: translateY(-3svh); } to { transform: translateY(3svh); } }
+    }
+  }
+</style>
+</head>
+<body>
+<header><h1>Setenta piezas, una voz</h1><p>Un violín tarda unas doscientas horas en montarse. Aquí, cuatro pantallas. Baja despacio: el orden importa.</p></header>
+<main class="story">
+  <div class="steps">
+    <section class="step"><h2>El fondo, de arce</h2><p>Dos tablas del mismo tronco, abiertas como un libro. El arce es denso y devuelve el sonido hacia delante.</p></section>
+    <section class="step"><h2>La tapa, de abeto</h2><p>Madera ligera que vibra. Las efes no son adorno: dejan que el centro se mueva y que el aire salga.</p></section>
+    <section class="step"><h2>El mástil entra a cola</h2><p>Un encaje en cola de milano y cola animal, que se puede volver a abrir dentro de cien años.</p></section>
+    <section class="step"><h2>Cuatro cuerdas, veinte kilos</h2><p>El puente no va pegado. Lo sostiene la tensión, y basta moverlo un milímetro para cambiar el timbre.</p></section>
+  </div>
+  <div class="bench">
+    <svg viewBox="0 0 300 640" role="img" aria-label="Violín montado: fondo, tapa, mástil, puente y cuerdas">
+      <ellipse class="shadow" cx="158" cy="606" rx="92" ry="9" fill="#2b1a12" opacity=".14"/>
+      <g class="part back"><path fill="#7c3316" d="M150 216C194 216 220 238 220 276 220 300 208 314 222 336 200 346 194 366 195 384 196 404 206 418 230 426 222 440 246 456 246 486 246 524 206 546 150 546 94 546 54 524 54 486 54 456 78 440 70 426 94 418 104 404 105 384 106 366 100 346 78 336 92 314 80 300 80 276 80 238 106 216 150 216Z"/></g>
+      <g class="part belly">
+        <path fill="var(--spruce)" stroke="var(--varnish)" stroke-width="7" stroke-linejoin="round" transform="translate(150 381) scale(.95) translate(-150 -381)" d="M150 216C194 216 220 238 220 276 220 300 208 314 222 336 200 346 194 366 195 384 196 404 206 418 230 426 222 440 246 456 246 486 246 524 206 546 150 546 94 546 54 524 54 486 54 456 78 440 70 426 94 418 104 404 105 384 106 366 100 346 78 336 92 314 80 300 80 276 80 238 106 216 150 216Z"/>
+        <g fill="none" stroke="var(--ebony)" stroke-width="5" stroke-linecap="round"><path d="M125 374c-12 10 6 26-4 44s-16 20-10 30"/><path d="M175 374c12 10-6 26 4 44s16 20 10 30"/></g>
+      </g>
+      <g class="part neck"><path fill="var(--varnish)" d="M139 70h22l5 160h-32z"/><path fill="var(--ebony)" d="M141 78h18l10 274h-38z"/><path fill="var(--varnish)" d="M136 74c-8-34 0-58 14-58s22 24 14 58z"/><g fill="var(--ebony)"><rect x="116" y="34" width="24" height="6" rx="3"/><rect x="160" y="42" width="24" height="6" rx="3"/><rect x="116" y="54" width="24" height="6" rx="3"/><rect x="160" y="62" width="24" height="6" rx="3"/></g></g>
+      <path class="part bridge" fill="#8f5a2a" d="M122 420l6-22h44l6 22h-12l-6-9h-20l-6 9z"/>
+      <path class="part belly" fill="var(--ebony)" d="M136 446h28l-7 74h-14z"/>
+      <g stroke="#efe9dc" stroke-width="1.6" fill="none"><path class="string" style="--i:0" pathLength="1" d="M143 52 141 452"/><path class="string" style="--i:1" pathLength="1" d="M148 46 147 452"/><path class="string" style="--i:2" pathLength="1" d="M152 46 153 452"/><path class="string" style="--i:3" pathLength="1" d="M157 52 159 452"/></g>
+    </svg>
+  </div>
+</main>
+<footer>Ahora falta lo difícil: tocarlo.</footer>
+</body>
+</html>
