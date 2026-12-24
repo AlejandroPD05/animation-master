@@ -105,7 +105,11 @@ if (!calm.matches) {                                           // El momento pri
 })();
 
 /* ---------- Scroll suave ---------- */
-if (window.Lenis) new Lenis({ autoRaf: true, anchors: true });  // respeta por sí mismo prefers-reduced-motion
+if (window.Lenis) {                                            // respeta por sí mismo prefers-reduced-motion
+  const lenis = new Lenis({ autoRaf: true, anchors: true });
+  // Si el navegador acaba de saltar (tecla Inicio, foco), Lenis aún calcula el destino desde la posición vieja: se pone al día antes.
+  document.addEventListener('click', (e) => { if (e.target.closest?.('a[href^="#"]')) lenis.reset(); }, true);
+}
 
 /* ---------- Copiar ---------- */
 for (const b of document.querySelectorAll('.copy')) {
