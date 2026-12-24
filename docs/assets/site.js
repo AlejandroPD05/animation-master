@@ -74,6 +74,39 @@ if (!calm.matches) {                                           // El momento pri
   document.fonts.ready.then(() => io.observe(document.querySelector('.pair')));
 }
 
+/* ---------- El caso: vídeo y entrega con el mismo reloj ---------- */
+(() => {
+  const duet = document.getElementById('duet'), video = duet.querySelector('video'), frame = duet.querySelector('iframe'), pane = frame.parentElement;
+  const seek = document.getElementById('duet-seek'), out = document.getElementById('duet-out'), play = document.getElementById('duet-play'), END = +seek.max;
+  const clock = { t: +seek.value }; let anims = [], tween;
+  video.controls = false; new ResizeObserver(() => frame.style.setProperty('--fit', pane.clientWidth / 1280)).observe(pane);
+  const show = () => {
+    const t = Math.min(clock.t, END); video.currentTime = t / 1000; for (const a of anims) a.currentTime = t;
+    seek.value = t; out.textContent = `${Math.round(t)} ms`; seek.setAttribute('aria-valuetext', out.textContent);
+  };
+  const adopt = () => {                                        // Al acabar, las animaciones desaparecen de getAnimations(): se relanzan para poder guardarlas.
+    const doc = frame.contentDocument; if (!doc?.querySelector('.walk')) return;
+    const els = doc.querySelectorAll('.walk, .seal'); els.forEach((e) => { e.style.animation = 'none'; }); doc.body.offsetWidth; els.forEach((e) => { e.style.animation = ''; });
+    anims = doc.getAnimations(); anims.forEach((a) => a.pause()); show();
+  };
+  frame.addEventListener('load', adopt); if (frame.contentDocument?.readyState === 'complete') adopt();
+  video.addEventListener('loadedmetadata', show);
+  new IntersectionObserver((e, io) => {                        // En memoria: así salta a cualquier instante aunque el servidor no admita peticiones por rango.
+    if (!e[0].isIntersecting) return; io.disconnect();
+    fetch(video.currentSrc || video.src).then((r) => r.blob()).then((b) => { video.src = URL.createObjectURL(b); }).catch(() => {});
+  }, { rootMargin: '600px' }).observe(duet);
+  const label = (on) => { play.textContent = on ? (es ? 'Pausar' : 'Pause') : (es ? 'Ver a cámara lenta' : 'Play in slow motion'); };
+  if (window.gsap) play.addEventListener('click', () => {
+    if (tween?.isActive()) { tween.kill(); label(false); return; }
+    if (clock.t >= END) clock.t = 0;
+    tween = gsap.to(clock, { t: END, duration: (END - clock.t) / 250, ease: 'none', onUpdate: show, onComplete: () => label(false) }); label(true);   // cuatro veces más lento que el original
+  }); else play.hidden = true;
+  seek.addEventListener('input', () => { tween?.kill(); label(false); clock.t = +seek.value; show(); });
+})();
+
+/* ---------- Scroll suave ---------- */
+if (window.Lenis) new Lenis({ autoRaf: true, anchors: true });  // respeta por sí mismo prefers-reduced-motion
+
 /* ---------- Copiar ---------- */
 for (const b of document.querySelectorAll('.copy')) {
   const label = b.textContent; let back;

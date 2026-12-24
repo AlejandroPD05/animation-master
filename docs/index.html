@@ -21,6 +21,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#e9eff1">
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lenis@1.3.32/dist/lenis.css" integrity="sha256-iCzN2hgjKEiGQoSIMf7/JHg1YhuIQ4KQNYvG72pgSjw=" crossorigin="anonymous">
 <link rel="stylesheet" href="assets/site.css">
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "SoftwareSourceCode", "name": "Animation Master", "description": "Skill gratuita para agentes de código que crea, repara y audita animaciones web, y las mira fotograma a fotograma en un navegador real antes de darlas por buenas.", "url": "https://alejandropd05.github.io/animation-master/", "codeRepository": "https://github.com/AlejandroPD05/animation-master", "license": "https://opensource.org/license/mit", "version": "1.0.0", "inLanguage": "es", "programmingLanguage": ["JavaScript", "Python"], "runtimePlatform": "Claude Code", "author": {"@type": "Person", "name": "AlejandroPD05", "url": "https://github.com/AlejandroPD05"}}, {"@type": "FAQPage", "inLanguage": "es", "mainEntity": [{"@type": "Question", "name": "¿Con qué tecnologías trabaja?", "acceptedAnswer": {"@type": "Answer", "text": "CSS, Web Animations API, View Transitions, GSAP, Motion, SVG, Lottie, Rive, Canvas, Three.js y Pixi, en páginas sin framework o con React, Next, Vue, Svelte, Astro y Angular. Empieza por lo más sencillo que dé el resultado y respeta la librería que ya uses."}}, {"@type": "Question", "name": "¿Funciona solo en español?", "acceptedAnswer": {"@type": "Answer", "text": "No. Las instrucciones están escritas en español, pero el agente las entiende igual y te responde en tu idioma."}}, {"@type": "Question", "name": "¿Garantiza 60 fotogramas por segundo?", "acceptedAnswer": {"@type": "Answer", "text": "No, y tampoco lo dirá. Mide en el navegador de tu equipo para comparar antes y después. Lo que no ha podido comprobar, como un iPhone real, lo entrega marcado como pendiente."}}, {"@type": "Question", "name": "¿Se lleva bien con otras skills?", "acceptedAnswer": {"@type": "Answer", "text": "Sí. Si tienes skills de GSAP, Lenis o accesibilidad, las usa para el detalle y no las modifica. Lo que diga tu CLAUDE.md manda sobre sus recomendaciones."}}, {"@type": "Question", "name": "¿Cuánto cuesta?", "acceptedAnswer": {"@type": "Answer", "text": "Nada. Es código abierto con licencia MIT. Las librerías que recomienda tienen la suya: GSAP, por ejemplo, es gratuita pero no es MIT."}}]}]}</script>
 <script>document.documentElement.classList.add('js')</script>
@@ -92,7 +93,23 @@
   </table>
   </div>
 </section>
-
+<section class="case" id="caso">
+  <div class="intro">
+    <h2>«Que entren como en este vídeo»</h2>
+    <p>Un encargo de nuestras pruebas, resuelto por un agente con la skill. Arrastra la regla: los dos lados están en el mismo instante.</p>
+  </div>
+  <div class="sheet duet" id="duet">
+    <figure class="ref"><figcaption>El vídeo de referencia</figcaption><div class="pane"><video src="caso/referencia.mp4" muted playsinline preload="metadata" controls aria-label="Tres tarjetas entran girando desde una esquina"></video></div></figure>
+    <figure class="own"><figcaption>La entrega, con el estilo de la web</figcaption><div class="pane"><iframe loading="lazy" src="caso/" title="Página entregada: tres paseos por Cuenca" tabindex="-1" scrolling="no"></iframe></div></figure>
+    <div class="ruler"><button type="button" class="btn line" id="duet-play">Ver a cámara lenta</button><input type="range" id="duet-seek" min="0" max="1480" step="10" value="430" aria-label="Instante de la animación"><output for="duet-seek" id="duet-out">430 ms</output></div>
+  </div>
+  <ul class="log">
+    <li><h3>Midió</h3><p>620 ms por tarjeta, 90 ms entre una y otra, y la curva exacta, sacados de los fotogramas del vídeo.</p></li>
+    <li><h3>Decidió</h3><p>El vídeo acaba con un disco rojo. Aquí es un sello marrón con la ciudad encendida, y avisó de que era idea suya.</p></li>
+    <li><h3>Falló y lo vio</h3><p>En una pantalla de 320 px la primera tarjeta asomaba antes de tiempo. Lo descubrió al mirar los fotogramas y lo corrigió.</p></li>
+    <li><h3>Dejó dicho</h3><p>Sin probar en Safari ni en un teléfono real.</p></li>
+  </ul>
+</section>
 
 <section class="install" id="instalar">
   <h2>Instalar</h2>
@@ -143,6 +160,8 @@ cp -r animation-master/skills/animation-master ~/.claude/skills/</code></pre><bu
   <p>Código abierto con licencia MIT. Hecha por <a href="https://github.com/AlejandroPD05">AlejandroPD05</a>.</p>
   <p>Esta página no usa cookies ni analítica.</p>
 </footer>
+<script defer src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/gsap.min.js" integrity="sha256-PRvqN0qxtwPMXEEFNY7sY8RGXv3Fc5MdwRbjSgoZDBs=" crossorigin="anonymous"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/lenis@1.3.32/dist/lenis.min.js" integrity="sha256-visfKL9WuEiunhpD7dCrRN73+H7NUmjh97b0784aadw=" crossorigin="anonymous"></script>
 <script type="module" src="assets/site.js"></script>
 </body>
 </html>

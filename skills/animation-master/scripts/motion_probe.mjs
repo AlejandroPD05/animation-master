@@ -191,7 +191,7 @@ async function open(browser, url, { viewport = VP, reduced = flag('reduced'), to
   const errors = [], fail = (t) => { errors.push(t); pageErrors.add(t); };
   page.on('console', (m) => m.type() === 'error' && fail(m.text().slice(0, 200)));
   page.on('pageerror', (e) => fail(`excepción: ${e.message.slice(0, 200)}`));
-  page.on('requestfailed', (r) => fail(`red: ${r.url().slice(0, 120)} ${r.failure()?.errorText}`));
+  page.on('requestfailed', (r) => r.resourceType() !== 'media' && fail(`red: ${r.url().slice(0, 120)} ${r.failure()?.errorText}`));
   page.on('response', (r) => { if (r.status() >= 400 && r.request().isNavigationRequest()) fail(`HTTP ${r.status()} en ${r.url().slice(0, 120)}`); });
   await page.addInitScript(installObservers);
   const cdp = opt('browser', 'chromium') === 'chromium' ? await context.newCDPSession(page) : null;

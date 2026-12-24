@@ -21,6 +21,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#e9eff1">
 <link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lenis@1.3.32/dist/lenis.css" integrity="sha256-iCzN2hgjKEiGQoSIMf7/JHg1YhuIQ4KQNYvG72pgSjw=" crossorigin="anonymous">
 <link rel="stylesheet" href="../assets/site.css">
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "SoftwareSourceCode", "name": "Animation Master", "description": "Free skill for coding agents that creates, repairs and audits web animation, and checks it frame by frame in a real browser before calling it done.", "url": "https://alejandropd05.github.io/animation-master/en/", "codeRepository": "https://github.com/AlejandroPD05/animation-master", "license": "https://opensource.org/license/mit", "version": "1.0.0", "inLanguage": "en", "programmingLanguage": ["JavaScript", "Python"], "runtimePlatform": "Claude Code", "author": {"@type": "Person", "name": "AlejandroPD05", "url": "https://github.com/AlejandroPD05"}}, {"@type": "FAQPage", "inLanguage": "en", "mainEntity": [{"@type": "Question", "name": "Which technologies does it cover?", "acceptedAnswer": {"@type": "Answer", "text": "CSS, the Web Animations API, View Transitions, GSAP, Motion, SVG, Lottie, Rive, Canvas, Three.js and Pixi, on plain pages or with React, Next, Vue, Svelte, Astro and Angular. It starts with the simplest option that gets the result and respects the library you already use."}}, {"@type": "Question", "name": "Does it only work in Spanish?", "acceptedAnswer": {"@type": "Answer", "text": "No. The instructions are written in Spanish, but the agent understands them just the same and replies in your language."}}, {"@type": "Question", "name": "Does it guarantee 60 frames per second?", "acceptedAnswer": {"@type": "Answer", "text": "No, and it will not say so either. It measures in your machine's browser to compare before and after. Whatever it could not check, such as a real iPhone, is handed over marked as pending."}}, {"@type": "Question", "name": "Does it get along with other skills?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. If you have skills for GSAP, Lenis or accessibility, it uses them for the details and never modifies them. Whatever your CLAUDE.md says overrides its recommendations."}}, {"@type": "Question", "name": "How much does it cost?", "acceptedAnswer": {"@type": "Answer", "text": "Nothing. It is open source under the MIT licence. The libraries it recommends have their own: GSAP, for example, is free but not MIT."}}]}]}</script>
 <script>document.documentElement.classList.add('js')</script>
@@ -92,7 +93,23 @@
   </table>
   </div>
 </section>
-
+<section class="case" id="caso">
+  <div class="intro">
+    <h2>“Make them enter like in this video”</h2>
+    <p>A request from our tests, solved by an agent using the skill. Drag the ruler: both sides show the same instant.</p>
+  </div>
+  <div class="sheet duet" id="duet">
+    <figure class="ref"><figcaption>The reference video</figcaption><div class="pane"><video src="../caso/referencia.mp4" muted playsinline preload="metadata" controls aria-label="Three cards spin in from one corner"></video></div></figure>
+    <figure class="own"><figcaption>The delivery, in the site’s own style</figcaption><div class="pane"><iframe loading="lazy" src="../caso/" title="Delivered page: three walks in Cuenca" tabindex="-1" scrolling="no"></iframe></div></figure>
+    <div class="ruler"><button type="button" class="btn line" id="duet-play">Play in slow motion</button><input type="range" id="duet-seek" min="0" max="1480" step="10" value="430" aria-label="Animation instant"><output for="duet-seek" id="duet-out">430 ms</output></div>
+  </div>
+  <ul class="log">
+    <li><h3>It measured</h3><p>620 ms per card, 90 ms between them, and the exact curve, taken from the video frames.</p></li>
+    <li><h3>It decided</h3><p>The video ends with a red disc. Here it is a brown seal with the city lit up, and it said this was its own idea.</p></li>
+    <li><h3>It failed, and saw it</h3><p>On a 320 px screen the first card peeked in too early. It found this by looking at the frames, and fixed it.</p></li>
+    <li><h3>It left a note</h3><p>Not tested in Safari or on a real phone.</p></li>
+  </ul>
+</section>
 
 <section class="install" id="instalar">
   <h2>Install</h2>
@@ -143,6 +160,8 @@ cp -r animation-master/skills/animation-master ~/.claude/skills/</code></pre><bu
   <p>Open source under the MIT licence. Made by <a href="https://github.com/AlejandroPD05">AlejandroPD05</a>.</p>
   <p>This page uses no cookies and no analytics.</p>
 </footer>
+<script defer src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/gsap.min.js" integrity="sha256-PRvqN0qxtwPMXEEFNY7sY8RGXv3Fc5MdwRbjSgoZDBs=" crossorigin="anonymous"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/lenis@1.3.32/dist/lenis.min.js" integrity="sha256-visfKL9WuEiunhpD7dCrRN73+H7NUmjh97b0784aadw=" crossorigin="anonymous"></script>
 <script type="module" src="../assets/site.js"></script>
 </body>
 </html>
