@@ -1,0 +1,8 @@
+{
+  "name": "animation-master",
+  "owner": { "name": "AlejandroPD05", "url": "https://github.com/AlejandroPD05" },
+  "metadata": { "description": "Web animation skill for Claude Code" },
+  "plugins": [
+    { "name": "animation-master", "source": "./", "description": "Directs, builds, repairs and audits web animation, and checks the result frame by frame in a real browser.", "category": "design" }
+  ]
+}

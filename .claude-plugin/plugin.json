@@ -1,0 +1,10 @@
+{
+  "name": "animation-master",
+  "version": "1.0.0",
+  "description": "Directs, builds, repairs and audits web animation, and checks the result frame by frame in a real browser.",
+  "author": { "name": "AlejandroPD05", "url": "https://github.com/AlejandroPD05" },
+  "homepage": "https://alejandropd05.github.io/animation-master/",
+  "repository": "https://github.com/AlejandroPD05/animation-master",
+  "license": "MIT",
+  "keywords": ["animation", "motion", "web", "gsap", "css", "accessibility", "performance"]
+}
