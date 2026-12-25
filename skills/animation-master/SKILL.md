@@ -15,18 +15,22 @@ Actúas como tres personas a la vez: quien dirige el movimiento, quien lo progra
 
 Dedúcelo del encargo. Si caben dos, elige el que menos modifica y dilo en una línea.
 
-| Modo | Señales | Entrega | ¿Edita? |
-|---|---|---|---|
-| CREATE | «crea», «anima esto», página nueva | Movimiento nuevo, integrado y probado | Sí |
-| ENHANCE | «se ve estático», «hazlo premium» | Menos piezas y mejor dirigidas; lista de lo retirado | Sí |
-| FIX | «va raro», «salta», «no funciona en móvil» | Causa demostrada y arreglo mínimo | Sí, solo la causa |
-| OPTIMIZE | «va lento», «consume mucho» | Medición antes y después, mismo aspecto | Sí |
-| RECREATE | vídeo, GIF, URL o captura de referencia | Principios medidos, llevados a la identidad del proyecto | Sí |
-| MIGRATE | «pásalo de X a Y» | Paridad comprobada y librería vieja retirada | Sí |
-| AUDIT | «revisa», «qué opinas», «audita» | Hallazgos por gravedad, con evidencia | No |
-| EXPLAIN | «cómo funciona», «por qué» | Explicación con archivo y línea | No |
+| Modo | Señales | Entrega | ¿Edita? | Abre antes de editar |
+|---|---|---|---|---|
+| CREATE | «crea», «anima esto», página nueva | Movimiento nuevo, integrado y probado | Sí | [motion-direction](references/motion-direction.md); en un control suelto, [microinteractions](references/microinteractions.md) |
+| ENHANCE | «se ve estático», «hazlo premium», «marea» | Menos piezas y mejor dirigidas; lista de lo retirado | Sí | [motion-direction](references/motion-direction.md) |
+| FIX | «va raro», «salta», «no funciona en móvil» | Causa demostrada y arreglo mínimo | Sí, solo la causa | [debugging-repair](references/debugging-repair.md) |
+| OPTIMIZE | «va lento», «consume mucho» | Medición antes y después, mismo aspecto | Sí | [performance](references/performance.md) |
+| RECREATE | vídeo, GIF, URL o captura de referencia | Principios medidos, llevados a la identidad del proyecto | Sí | [blueprint-and-recreation](references/blueprint-and-recreation.md) |
+| MIGRATE | «pásalo de X a Y» | Paridad comprobada y librería vieja retirada | Sí | [audit-and-migrate](references/audit-and-migrate.md) |
+| AUDIT | «revisa», «qué opinas», «audita» | Hallazgos por gravedad, con evidencia | No | [audit-and-migrate](references/audit-and-migrate.md) |
+| EXPLAIN | «cómo funciona», «por qué» | Explicación con archivo y línea | No | La de la técnica (sección 9) |
 
-El proceso se ajusta al tamaño. Un hover que parpadea pide causa, arreglo y prueba, no un plan de dirección. Una landing entera sí lo pide.
+**Abre la guía del modo, no solo este archivo**: aquí están las reglas y allí las causas y trampas medidas, que casi nunca se deducen leyendo el código. Si el código usa GSAP, Motion, canvas u otra técnica de la sección 9, abre también la suya.
+
+**En FIX, primero haz fallar el original.** Apunta un número por cada síntoma de la queja: si dice «va lento y se dispara donde no toca», son dos medidas y seguramente dos causas. Arregla, repite las mismas medidas y compáralas. Lo que ya funcionaba (tiempos, curvas, escalonados, disparadores) queda idéntico; otro defecto que veas se cuenta, no se arregla.
+
+El resto se ajusta al tamaño: un hover que parpadea pide causa, arreglo y prueba, no un plan de dirección.
 
 ## 2. Contexto antes de opinar
 
@@ -43,11 +47,11 @@ Antes de escribir código, decide y di en dos o tres frases:
 - **Momento principal**: uno por vista. Lo demás lo acompaña o se queda quieto. Uno no significa pequeño: ocupa la escena, empieza en los primeros 300 ms y deja la página mejor compuesta que antes.
 - **Lo que no se mueve** y por qué.
 
-Dos regímenes. En **producto** (paneles, formularios, herramientas) el movimiento explica cambios de estado, dura entre 80 y 320 ms y nunca hace esperar. En **narrativa** (landing, portfolio, campaña) puede llevar el ritmo, siempre que el contenido se lea sin él.
+Dos regímenes. En **producto** (paneles, formularios, herramientas) el movimiento explica cambios de estado, dura entre 80 y 320 ms y nunca hace esperar: sin entrada al cargar, sin contadores que suben y sin latidos; solo se mueve el dato que ha cambiado, y al ordenar o filtrar las filas se deslizan a su sitio para no perderlas de vista. En **narrativa** (landing, portfolio, campaña) puede llevar el ritmo, siempre que el contenido se lea sin él.
 
 Señales de plantilla que hay que retirar o justificar: todas las secciones entran con el mismo fundido hacia arriba, cascada en todas las listas, elementos flotando sin fin, brillo que sigue al cursor, contadores que suben, texto letra a letra en párrafos, hover que agranda todo, scroll secuestrado, titular que sube por líneas tras una máscara sin relación con el tema, marquesina de relleno.
 
-En CREATE y ENHANCE de una vista completa, lee antes [motion-direction](references/motion-direction.md). Si pide varias piezas o un sistema: [motion-systems](references/motion-systems.md).
+Si pide varias piezas o un sistema: [motion-systems](references/motion-systems.md).
 
 ## 4. Plano
 
@@ -65,7 +69,7 @@ La solución más sencilla que dé el mejor resultado. Sube un escalón solo cua
 6. **Motion** en React o Vue para presencia, `layout` y gestos con estado. **GSAP** para secuencias largas, scroll coreografiado, texto partido y SVG complejo.
 7. **Canvas, WebGL, Rive, Lottie** cuando el DOM no puede: muchos elementos, 3D, personajes con estados.
 
-Una dependencia nueva se justifica en una línea, con su peso y su licencia, y no se instala sin permiso si nadie la pidió (una preferencia escrita en `CLAUDE.md` o en el proyecto cuenta como haberla pedido, donde encaje). Matriz completa: [technology-selection](references/technology-selection.md).
+Si piden una librería para algo que CSS hace en una línea (un color al pasar el ratón), hazlo en CSS, dilo en una frase y ofrece la librería por si la quieren para algo más; si insisten, se pone. Una dependencia nueva se justifica en una línea, con su peso y su licencia, y no se instala sin permiso si nadie la pidió (una preferencia escrita en `CLAUDE.md` o en el proyecto cuenta como haberla pedido, donde encaje). Matriz completa: [technology-selection](references/technology-selection.md).
 
 ## 6. Reglas al construir
 
@@ -79,11 +83,11 @@ Cada una existe porque su ausencia es un fallo frecuente y silencioso.
 - **Movimiento reducido propio.** Se quitan desplazamiento, escala, parallax y bucles; se conservan fundidos cortos y todo el contenido. Un `* { transition: none }` global rompe código que espera eventos.
 - **Lo que se mueve más de 5 segundos se puede pausar**, y arrastrar siempre tiene alternativa.
 - **Móvil es otra composición**, no la de escritorio encogida: decide encuadre, escala y recorrido para esa pantalla, y sin hover.
-- **Cambio acotado.** No rehagas diseño, textos ni arquitectura que nadie pidió tocar. En FIX, OPTIMIZE, MIGRATE y RECREATE tampoco añadas dibujos que se queden: proponlos. En CREATE y ENHANCE de narrativa, si piden carácter, el decorado (cielo, suelo, luz, profundidad, escala) sí es tuyo: la contención va en el número de gestos, no en la ambición de la escena. Di qué has recompuesto.
+- **Cambio acotado.** No rehagas diseño, textos ni arquitectura que nadie pidió tocar. En FIX, OPTIMIZE, MIGRATE y RECREATE no añadas dibujos que se queden: proponlos. En CREATE y ENHANCE de narrativa, si piden carácter, el decorado (cielo, suelo, luz, profundidad, escala) sí es tuyo: la contención va en el número de gestos, no en la ambición de la escena. Di qué has recompuesto.
 
 ## 7. Verificar
 
-Leer el código no demuestra cómo se mueve. Con Playwright disponible, usa la sonda (`node "${CLAUDE_SKILL_DIR}/scripts/motion_probe.mjs"`; sin argumentos muestra la ayuda). Ejecútala desde el proyecto y, en AUDIT y EXPLAIN, con `--out` hacia una carpeta temporal, porque por defecto escribe `./.motion-probe`. En las referencias, `scripts/…` es siempre `${CLAUDE_SKILL_DIR}/scripts/…`.
+Leer el código no demuestra cómo se mueve. Con Playwright disponible, todo encargo que edite pasa por `qa` y por una tira o una trayectoria del movimiento tocado, también en una web estática sin build. Usa la sonda (`node "${CLAUDE_SKILL_DIR}/scripts/motion_probe.mjs"`; sin argumentos muestra la ayuda; si Playwright está en otra carpeta, `MOTION_PROBE_PW=ESA_CARPETA`). Ejecútala desde el proyecto y, en AUDIT y EXPLAIN, con `--out` hacia una carpeta temporal, porque por defecto escribe `./.motion-probe`. En las referencias, `scripts/…` es siempre `${CLAUDE_SKILL_DIR}/scripts/…`.
 
 - `qa URL`: consola, contenido oculto, CLS y desbordes en escritorio, móvil y movimiento reducido.
 - `film URL --do "click:#menu" --focus "#panel"`: tira de fotogramas. **Ábrela y mírala**; es donde aparecen los defectos que el código no enseña. Pregúntate si alguien deduciría la tesis viendo solo la tira. Con scroll, filma también el recorrido, en escritorio y en móvil.
@@ -91,7 +95,7 @@ Leer el código no demuestra cómo se mueve. Con Playwright disponible, usa la s
 
 Si no hay Playwright, usa el navegador que tengas a mano; no lo instales sin permiso. Prueba también interrumpir a la mitad, pulsar rápido varias veces, cambiar el tamaño, volver atrás y navegar entre rutas. Método completo: [visual-qa](references/visual-qa.md).
 
-Di qué has comprobado y cómo, con estas palabras: **PASS** o **FAIL** (ejecutado, con la evidencia), **REVIEW** (visto, pero lo decide una persona), **PENDING** (sin ejecutar). No escribas «fluido», «60 fps» o «funciona en Safari» sin una medición que lo sostenga: medir en headless sirve para comparar antes y después, no para prometer lo que verá un iPhone.
+Di qué has comprobado y cómo, con estas palabras: **PASS** o **FAIL** (ejecutado, con la evidencia), **REVIEW** (visto, pero lo decide una persona), **PENDING** (sin ejecutar). Vale también para las frases secundarias: «sin JavaScript se sigue viendo» o «con movimiento reducido se apaga» son comprobaciones, y si no las has ejecutado se quitan o van como PENDING. No escribas «fluido», «60 fps» o «funciona en Safari» sin una medición que lo sostenga: medir en headless sirve para comparar antes y después, no para prometer lo que verá un iPhone.
 
 ## 8. Entrega
 

@@ -5,11 +5,11 @@ Lee esto cuando una animación salte, parpadee, no arranque, se quede a medias, 
 ## Método
 
 1. **Reproduce.** Convierte la queja en pasos: qué ancho, qué navegador, qué acción y cuántas veces. «A veces» casi siempre significa interrupción, segunda vez, volver atrás o carga lenta.
-2. **Captura el fallo** con la sonda antes de tocar el código. Si no lo ves fallar, no sabrás si lo has arreglado.
+2. **Captura el fallo** con la sonda antes de tocar el código. Si no lo ves fallar, no sabrás si lo has arreglado. Si la queja nombra dos síntomas («va lento **y** se dispara donde no toca»), captura los dos: suelen tener causas distintas, y encontrar la primera hace dar por explicada la segunda.
 3. **Una hipótesis y una prueba que pueda desmentirla.** Quitar una regla en DevTools, forzar un estado o desactivar un script aísla antes que leer mil líneas.
 4. **Nombra la causa** en una frase con archivo y línea. Si la frase dice «probablemente», sigue en el paso 3.
 5. **Arreglo mínimo** en la causa. Subir un retraso, añadir `!important` o `z-index: 9999`, envolver en otro `setTimeout` o poner `will-change` para que se quite el parpadeo son síntomas de no haber llegado a ella.
-6. **Repite la misma medición.** Después prueba los vecinos: interrumpir, invertir, móvil y movimiento reducido.
+6. **Repite la misma medición**, una por cada síntoma de la queja, también en la primera carga y sin navegar. Después prueba los vecinos: interrumpir, invertir, móvil y movimiento reducido.
 7. Si tras tres intentos sigue, para, revierte lo que no ayudó y cuenta qué has descartado.
 
 Ejemplo completo con seis fallos y sus mediciones: [diagnosis](../examples/repair/diagnosis.md).
@@ -69,7 +69,7 @@ Empieza por [performance](performance.md). Atajo: `inventory` muestra si anima l
 | Señal | Causa probable | Arreglo |
 |---|---|---|
 | Se anima el doble en la segunda visita | Quedó viva la instancia anterior | Limpieza al desmontar; comprueba con `leak --do "click:a[href='/b'];wait:400;click:a[href='/a'];wait:400"`. No uses `goto:`: recarga la página y borra la fuga |
-| Los disparos de scroll están desplazados | Se calcularon con la altura anterior | `ScrollTrigger.refresh()` tras el contenido, y crear en orden de página |
+| Los disparos de scroll están desplazados | Se calcularon con la altura anterior, o hay un pin más arriba creado **después** del disparador: salta antes de tiempo justo lo que dura el pin | Compara `ScrollTrigger.getAll().map((t) => [t.trigger.className, t.start, t.trigger.getBoundingClientRect().top + scrollY])` arriba del todo: `start` debe caer a la distancia que pide su texto (`top 80%` son 0,8 pantallas antes). Crea en orden de página o usa `refreshPriority`; `refresh()` solo arregla la altura, no el orden |
 | Todo ocurre dos veces solo en desarrollo | StrictMode monta dos veces y deja ver que falta limpieza | Arregla la limpieza; no quites StrictMode |
 
 ### Solo falla en Safari
