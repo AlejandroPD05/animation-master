@@ -86,5 +86,5 @@ html:not(.js) .keys, html:not(.js) .copy { display: none; }
 
 /* La portada: lo recibido en pequeño, lo entregado en grande. */
 .night { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); align-items: end; } .night figure { padding: .9rem 1.1rem 1.1rem; min-width: 0; } .night figcaption { font-weight: 680; margin-bottom: .6rem; } .night .pane { background: #10131c; }
-.again { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: .8rem 1.4rem; align-items: center; padding: .9rem 1.1rem; border-top: 1px solid var(--rule); } html:not(.js) .again .btn { display: none; }
+.again { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: .8rem 1.4rem; align-items: center; padding: .9rem 1.1rem; border-top: 1px solid var(--rule); } html:not(.js) :is(#night, .again .btn) { display: none; }
 @media (max-width: 760px) { .night { grid-template-columns: minmax(0, 1fr); } .night figure + figure { padding-top: 0; } .night figure + figure .pane { aspect-ratio: 390 / 900; max-width: 20rem; } .js .night figure + figure iframe { width: 390px; height: 900px; transform: scale(var(--fit-phone, .8)); } }

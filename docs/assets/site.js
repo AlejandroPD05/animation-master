@@ -108,7 +108,7 @@ if (!calm.matches) {                                           // El momento pri
 /* ---------- La portada: se abre cuando ya se está mirando ---------- */
 (() => {
   for (const f of document.querySelectorAll('.pane iframe')) new ResizeObserver(() => { const w = f.parentElement.clientWidth; f.style.setProperty('--fit', w / 1280); f.style.setProperty('--fit-phone', w / 390); }).observe(f.parentElement);
-  const after = document.getElementById('night'), src = after.src; after.removeAttribute('src');
+  const after = document.getElementById('night'), src = new URL(after.dataset.src, document.baseURI).href;
   const open = () => after.contentWindow.location.replace(src);
   new IntersectionObserver((e, io) => { if (e[0].isIntersecting) { io.disconnect(); open(); } }, { threshold: 0.45 }).observe(after.parentElement);
   document.getElementById('night-again').addEventListener('click', open);
