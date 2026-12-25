@@ -83,3 +83,8 @@ html:not(.js) .keys, html:not(.js) .copy { display: none; }
 .ruler input::-webkit-slider-thumb { appearance: none; width: 14px; height: 40px; border-radius: 3px; background: var(--blue); border: 0; } .ruler input::-moz-range-thumb { width: 14px; height: 40px; border-radius: 3px; background: var(--blue); border: 0; }
 .log { list-style: none; padding: 0; margin-top: 2.2rem; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 1.5rem clamp(1.5rem, 3vw, 3rem); } .log p { margin-top: .3rem; max-width: 38ch; }
 @media (max-width: 760px) { .case .intro, .duet { grid-template-columns: minmax(0, 1fr); } .duet figure + figure { border-left: 0; padding-top: 0; } .js .ruler { flex-wrap: wrap; } .ruler input { order: 3; flex-basis: 100%; } .ruler output { margin-left: auto; } }
+
+/* La portada: lo recibido en pequeño, lo entregado en grande. */
+.night { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); align-items: end; } .night figure { padding: .9rem 1.1rem 1.1rem; min-width: 0; } .night figcaption { font-weight: 680; margin-bottom: .6rem; } .night .pane { background: #10131c; }
+.again { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: .8rem 1.4rem; align-items: center; padding: .9rem 1.1rem; border-top: 1px solid var(--rule); } html:not(.js) .again .btn { display: none; }
+@media (max-width: 760px) { .night { grid-template-columns: minmax(0, 1fr); } .night figure + figure { padding-top: 0; } .night figure + figure .pane { aspect-ratio: 390 / 900; max-width: 20rem; } .js .night figure + figure iframe { width: 390px; height: 900px; transform: scale(var(--fit-phone, .8)); } }

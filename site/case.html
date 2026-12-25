@@ -5,13 +5,25 @@
   </div>
   <div class="sheet duet" id="duet">
     <figure class="ref"><figcaption>[[El vídeo de referencia||The reference video]]</figcaption><div class="pane"><video src="{{root}}caso/referencia.mp4" muted playsinline preload="metadata" controls aria-label="[[Tres tarjetas entran girando desde una esquina||Three cards spin in from one corner]]"></video></div></figure>
-    <figure class="own"><figcaption>[[La entrega, con el estilo de la web||The delivery, in the site’s own style]]</figcaption><div class="pane"><iframe loading="lazy" src="{{root}}caso/" title="[[Página entregada: tres paseos por Cuenca||Delivered page: three walks in Cuenca]]" tabindex="-1" scrolling="no"></iframe></div></figure>
+    <figure class="own"><figcaption>[[La entrega, con el estilo de la web||The delivery, in the site’s own style]]</figcaption><div class="pane"><iframe loading="lazy" src="{{root}}caso/" title="[[Página entregada: tres paseos por Cuenca||Delivered page: three walks in Cuenca]]" tabindex="-1" scrolling="no" inert></iframe></div></figure>
     <div class="ruler"><button type="button" class="btn line" id="duet-play">[[Ver a cámara lenta||Play in slow motion]]</button><input type="range" id="duet-seek" min="0" max="1480" step="10" value="430" aria-label="[[Instante de la animación||Animation instant]]"><output for="duet-seek" id="duet-out">430 ms</output></div>
   </div>
   <ul class="log">
-    <li><h3>[[Midió||It measured]]</h3><p>[[620 ms por tarjeta, 90 ms entre una y otra, y la curva exacta, sacados de los fotogramas del vídeo.||620 ms per card, 90 ms between them, and the exact curve, taken from the video frames.]]</p></li>
-    <li><h3>[[Decidió||It decided]]</h3><p>[[El vídeo acaba con un disco rojo. Aquí es un sello marrón con la ciudad encendida, y avisó de que era idea suya.||The video ends with a red disc. Here it is a brown seal with the city lit up, and it said this was its own idea.]]</p></li>
-    <li><h3>[[Falló y lo vio||It failed, and saw it]]</h3><p>[[En una pantalla de 320 px la primera tarjeta asomaba antes de tiempo. Lo descubrió al mirar los fotogramas y lo corrigió.||On a 320 px screen the first card peeked in too early. It found this by looking at the frames, and fixed it.]]</p></li>
-    <li><h3>[[Dejó dicho||It left a note]]</h3><p>[[Sin probar en Safari ni en un teléfono real.||Not tested in Safari or on a real phone.]]</p></li>
+    <li><h3>[[Midió||It measured]]</h3><p>[[Unos 615 ms por tarjeta, 90 ms entre una y otra y una frenada larga, sacados de los fotogramas del vídeo.||About 615 ms per card, 90 ms between them and a long slow-down, taken from the video frames.]]</p></li>
+    <li><h3>[[Decidió||It decided]]</h3><p>[[El vídeo acaba con un sello rojo que la web no tiene. En vez de inventar un dibujo, estampa el título del último paseo.||The video ends with a red stamp the site does not have. Instead of inventing a drawing, it stamps the title of the last walk.]]</p></li>
+    <li><h3>[[Falló y lo vio||It failed, and saw it]]</h3><p>[[Al ampliarse, el título pisaba el de la tarjeta de al lado. Lo descubrió al mirar los fotogramas y lo corrigió.||When enlarged, the title ran over the one on the next card. It found this by looking at the frames, and fixed it.]]</p></li>
+    <li><h3>[[Dejó dicho||It left a note]]</h3><p>[[Sin probar en Safari, en Firefox ni en un teléfono real.||Not tested in Safari, Firefox or on a real phone.]]</p></li>
   </ul>
+</section>
+
+<section class="case" id="portada">
+  <div class="intro">
+    <h2>[[«Se ve muy plana. Dale carácter»||“It looks flat. Give it character”]]</h2>
+    <p>[[El primer intento con la skill fue correcto y soso. Corregimos la skill, repetimos el encargo con un agente nuevo y entregó esto.||The first attempt with the skill was correct and dull. We fixed the skill, gave the same request to a new agent, and it delivered this.]]</p>
+  </div>
+  <div class="sheet night">
+    <figure class="own"><figcaption>[[Lo que recibió||What it was given]]</figcaption><div class="pane"><iframe loading="lazy" src="{{root}}observatorio/antes/" title="[[Portada original del observatorio||Original observatory page]]" tabindex="-1" scrolling="no" inert></iframe></div></figure>
+    <figure class="own"><figcaption>[[Lo que entregó, sin librerías||What it delivered, with no libraries]]</figcaption><div class="pane"><iframe loading="lazy" id="night" src="{{root}}observatorio/" title="[[Portada entregada: anochece, la cúpula se abre y Saturno deja de ser un punto||Delivered page: night falls, the dome opens and Saturn stops being a dot]]" tabindex="-1" scrolling="no" inert></iframe></div></figure>
+    <p class="again"><button type="button" class="btn line" id="night-again">[[Repetir la apertura||Replay the opening]]</button> <a href="{{root}}observatorio/">[[Abrir la página entera||Open the full page]]</a></p>
+  </div>
 </section>

@@ -1,0 +1,31 @@
+:root { --night: #10131c; --dome: #dfe3ea; --saturn: #e8c98a; }
+* { box-sizing: border-box; margin: 0; }
+body { background: var(--night); color: var(--dome); font: 400 1.125rem/1.6 Georgia, serif; }
+.hero { position: relative; overflow: hidden; overflow: clip; min-height: 100svh; display: grid; align-content: center; gap: 1.25rem; padding: clamp(1.25rem, 6vw, 6rem); grid-template-columns: 1fr 1fr; background: linear-gradient(#0b0e16, #141a2a 45%, #2c3655); }
+.hero > :is(p, h1, a) { grid-column: 1; position: relative; }
+
+/* Escena, de lejos a cerca: estrellas, luz del atardecer, cúpulas. La mueve cupula.js */
+.backdrop, .sky, .dusk, .dome { position: absolute; pointer-events: none; }
+.backdrop, .dusk { inset: 0; }
+/* La máscara aparta las estrellas del texto: una junto a una vocal parece una tilde */
+.backdrop { --clear: radial-gradient(75% 65% at 15% 50%, #0000 55%, #0008 78%, #000); -webkit-mask: var(--clear); mask: var(--clear); }
+.sky { --over: max(36vh, 25%); top: -45%; left: calc(var(--over) * -1); width: calc(100% + 2 * var(--over)); height: 150%; transform-origin: 50% 170%; fill: none; stroke: var(--dome); stroke-linecap: round; }
+.dusk { opacity: 0; background: linear-gradient(#1d2740, #3c4a70 55%, #7d7480 82%, #b08d78); }
+.dome { --size: min(64vw, 112svh); width: var(--size); height: var(--size); right: calc(var(--size) * -.06); bottom: 0; overflow: visible; }
+
+h1 { font-size: clamp(2.5rem, 6vw, 5.5rem); line-height: 1.02; font-weight: 400; }
+.lead { max-width: 40ch; }
+.cta { justify-self: start; color: var(--night); background: var(--saturn); padding: .8rem 1.4rem; text-decoration: none; }
+section { padding: clamp(1.25rem, 6vw, 6rem); }
+li { padding: 1rem 0; border-top: 1px solid #39405a; }
+
+/* En vertical la escena baja al pie y el texto conserva su cielo limpio */
+@media (max-width: 760px) {
+  .hero { grid-template-columns: 1fr; align-content: start; padding-top: 2.5rem; padding-bottom: 122vw; }
+  .backdrop { --clear: linear-gradient(#0000 calc(100% - 124vw), #000 calc(100% - 70vw)); }
+  .dome { --size: 128vw; right: -24vw; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}

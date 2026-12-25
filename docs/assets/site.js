@@ -78,15 +78,16 @@ if (!calm.matches) {                                           // El momento pri
 (() => {
   const duet = document.getElementById('duet'), video = duet.querySelector('video'), frame = duet.querySelector('iframe'), pane = frame.parentElement;
   const seek = document.getElementById('duet-seek'), out = document.getElementById('duet-out'), play = document.getElementById('duet-play'), END = +seek.max;
+  const LEAD = 100;                                            // El vídeo tiene un poco más de espera al principio que la página.
   const clock = { t: +seek.value }; let anims = [], tween;
-  video.controls = false; new ResizeObserver(() => frame.style.setProperty('--fit', pane.clientWidth / 1280)).observe(pane);
+  video.controls = false;
   const show = () => {
-    const t = Math.min(clock.t, END); video.currentTime = t / 1000; for (const a of anims) a.currentTime = t;
+    const t = Math.min(clock.t, END); video.currentTime = t / 1000; for (const a of anims) a.currentTime = t - LEAD;
     seek.value = t; out.textContent = `${Math.round(t)} ms`; seek.setAttribute('aria-valuetext', out.textContent);
   };
   const adopt = () => {                                        // Al acabar, las animaciones desaparecen de getAnimations(): se relanzan para poder guardarlas.
     const doc = frame.contentDocument; if (!doc?.querySelector('.walk')) return;
-    const els = doc.querySelectorAll('.walk, .seal'); els.forEach((e) => { e.style.animation = 'none'; }); doc.body.offsetWidth; els.forEach((e) => { e.style.animation = ''; });
+    const els = doc.querySelectorAll('.walk, .walk:last-child h2'); els.forEach((e) => { e.style.animation = 'none'; }); doc.body.offsetWidth; els.forEach((e) => { e.style.animation = ''; });
     anims = doc.getAnimations(); anims.forEach((a) => a.pause()); show();
   };
   frame.addEventListener('load', adopt); if (frame.contentDocument?.readyState === 'complete') adopt();
@@ -102,6 +103,15 @@ if (!calm.matches) {                                           // El momento pri
     tween = gsap.to(clock, { t: END, duration: (END - clock.t) / 250, ease: 'none', onUpdate: show, onComplete: () => label(false) }); label(true);   // cuatro veces más lento que el original
   }); else play.hidden = true;
   seek.addEventListener('input', () => { tween?.kill(); label(false); clock.t = +seek.value; show(); });
+})();
+
+/* ---------- La portada: se abre cuando ya se está mirando ---------- */
+(() => {
+  for (const f of document.querySelectorAll('.pane iframe')) new ResizeObserver(() => { const w = f.parentElement.clientWidth; f.style.setProperty('--fit', w / 1280); f.style.setProperty('--fit-phone', w / 390); }).observe(f.parentElement);
+  const after = document.getElementById('night'), src = after.src; after.removeAttribute('src');
+  const open = () => after.contentWindow.location.replace(src);
+  new IntersectionObserver((e, io) => { if (e[0].isIntersecting) { io.disconnect(); open(); } }, { threshold: 0.45 }).observe(after.parentElement);
+  document.getElementById('night-again').addEventListener('click', open);
 })();
 
 /* ---------- Scroll suave ---------- */

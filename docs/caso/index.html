@@ -9,30 +9,27 @@
   * { box-sizing: border-box; margin: 0; } body { background: #efe7d6; color: #2b2118; font: 17px/1.5 Georgia, serif; min-height: 100svh; display: grid; align-content: center; padding: clamp(1.25rem, 6vw, 5rem); gap: 2rem; }
   h1 { font-weight: 400; font-size: clamp(2.25rem, 6vw, 4.5rem); line-height: 1.05; } .walks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem; } .walk { background: #fff; padding: 1.25rem; min-height: 14rem; border: 1px solid #c9b99a; }
   @media (max-width: 700px) { .walks { grid-template-columns: 1fr; } .walk { min-height: 0; } }
-
-  /* Sello del tercer paseo. Reserva su propio sitio para no pisar nunca el texto. */
-  .walk:last-child { position: relative; padding-bottom: 5.75rem; }
-  .seal { position: absolute; right: 1.25rem; bottom: 1.25rem; width: 4rem; height: 4rem; rotate: -8deg; }
-  @media (max-width: 700px) {
-    .walk:last-child { padding-bottom: 1.25rem; } .walk:last-child h2 { padding-right: 2.5rem; }
-    .seal { top: .6rem; right: .75rem; bottom: auto; width: 2.75rem; height: 2.75rem; }
+  /* Entrada: las tarjetas se reparten sobre la mesa y el título del último paseo se estampa al final.
+     Ritmo medido en referencia.mp4. Nada queda oculto si estas animaciones no se ejecutan. */
+  :root {
+    --deal-start: 100ms; --deal-step: 90ms; --deal-time: 615ms; --deal-ease: cubic-bezier(.22, 1, .36, 1);
+    --deal-from: -37vw 83svh; --deal-tilt: -15deg;
+    --stamp-start: calc(var(--deal-start) + 675ms); --stamp-time: 200ms; --stamp-ease: cubic-bezier(.33, 0, .67, .33); --stamp-from: 1.8;
   }
-
-  /* Reparto: las tarjetas llegan desde la esquina inferior izquierda, se enderezan y el sello cierra.
-     El estado base es el final: sin animación la página se lee igual. */
+  @media (max-width: 700px) { :root { --deal-from: -60vw 83svh; --deal-tilt: -8deg; --stamp-from: 1.5; } }
   @media (prefers-reduced-motion: no-preference) {
-    :root { --deal-x: -40vw; --deal-y: 92svh; --deal-turn: -14deg; --deal-start: 200ms; --deal-step: 90ms; }
-    html { overflow-y: auto; } body { overflow: clip; } /* la baraja espera fuera de la pantalla sin crear scroll */
-    .walk { animation: deal 620ms cubic-bezier(.22, 1, .36, 1) calc(var(--deal-start) + var(--i, 0) * var(--deal-step)) backwards; }
-    .walk:nth-child(2) { --i: 1; } .walk:nth-child(3) { --i: 2; }
-    .seal { animation: stamp 180ms ease-in calc(var(--deal-start) + 700ms) backwards; }
-    @media (max-width: 700px) { :root { --deal-x: -45vw; --deal-turn: -8deg; } }
+    /* Las tarjetas parten de debajo de la pantalla: el body las recorta para que no aparezca una barra de scroll. */
+    html { overflow-y: auto; } body { overflow: clip; }
+    .walk { animation: deal var(--deal-time) var(--deal-ease) var(--deal-start) backwards; }
+    .walk:nth-child(2) { animation-delay: calc(var(--deal-start) + var(--deal-step)); }
+    .walk:nth-child(3) { animation-delay: calc(var(--deal-start) + 2 * var(--deal-step)); }
+    .walk:last-child h2 { width: fit-content; transform-origin: 0 50%; animation: stamp var(--stamp-time) var(--stamp-ease) var(--stamp-start) backwards; }
   }
-  @media (prefers-reduced-motion: reduce) { .walk, .seal { animation: appear 180ms ease-out backwards; } }
-  @keyframes deal { from { translate: var(--deal-x) var(--deal-y); rotate: var(--deal-turn); } }
-  @keyframes stamp { from { opacity: 0; scale: 2.2; } }
+  @media (prefers-reduced-motion: reduce) { .walk { animation: appear 180ms ease-out backwards; } }
+  @keyframes deal { from { translate: var(--deal-from); rotate: var(--deal-tilt); } }
+  @keyframes stamp { from { opacity: 0; scale: var(--stamp-from); } }
   @keyframes appear { from { opacity: 0; } }
 </style>
 </head>
-<body><h1>Tres paseos para esta tarde</h1><div class="walks"><article class="walk"><h2>Hoz del Huécar</h2><p>4 km, sombra hasta las seis.</p></article><article class="walk"><h2>Barrio de San Martín</h2><p>2 km, casi todo escaleras.</p></article><article class="walk"><h2>Cerro del Socorro</h2><p>5 km, para ver encenderse la ciudad.</p><svg class="seal" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="32" fill="#2b2118"/><path d="M5 45 17 36l6 2 9-15 7 8 6-3 14 17" fill="none" stroke="#c9b99a" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M18 43h3v4h-3zM26 37h3v4h-3zM32 31h3v4h-3zM33 43h3v4h-3zM40 37h3v4h-3zM46 43h3v4h-3zM25 49h3v4h-3zM40 50h3v4h-3z" fill="#efe7d6"/></svg></article></div></body>
+<body><h1>Tres paseos para esta tarde</h1><div class="walks"><article class="walk"><h2>Hoz del Huécar</h2><p>4 km, sombra hasta las seis.</p></article><article class="walk"><h2>Barrio de San Martín</h2><p>2 km, casi todo escaleras.</p></article><article class="walk"><h2>Cerro del Socorro</h2><p>5 km, para ver encenderse la ciudad.</p></article></div></body>
 </html>

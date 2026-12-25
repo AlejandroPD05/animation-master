@@ -100,15 +100,27 @@
   </div>
   <div class="sheet duet" id="duet">
     <figure class="ref"><figcaption>The reference video</figcaption><div class="pane"><video src="../caso/referencia.mp4" muted playsinline preload="metadata" controls aria-label="Three cards spin in from one corner"></video></div></figure>
-    <figure class="own"><figcaption>The delivery, in the site’s own style</figcaption><div class="pane"><iframe loading="lazy" src="../caso/" title="Delivered page: three walks in Cuenca" tabindex="-1" scrolling="no"></iframe></div></figure>
+    <figure class="own"><figcaption>The delivery, in the site’s own style</figcaption><div class="pane"><iframe loading="lazy" src="../caso/" title="Delivered page: three walks in Cuenca" tabindex="-1" scrolling="no" inert></iframe></div></figure>
     <div class="ruler"><button type="button" class="btn line" id="duet-play">Play in slow motion</button><input type="range" id="duet-seek" min="0" max="1480" step="10" value="430" aria-label="Animation instant"><output for="duet-seek" id="duet-out">430 ms</output></div>
   </div>
   <ul class="log">
-    <li><h3>It measured</h3><p>620 ms per card, 90 ms between them, and the exact curve, taken from the video frames.</p></li>
-    <li><h3>It decided</h3><p>The video ends with a red disc. Here it is a brown seal with the city lit up, and it said this was its own idea.</p></li>
-    <li><h3>It failed, and saw it</h3><p>On a 320 px screen the first card peeked in too early. It found this by looking at the frames, and fixed it.</p></li>
-    <li><h3>It left a note</h3><p>Not tested in Safari or on a real phone.</p></li>
+    <li><h3>It measured</h3><p>About 615 ms per card, 90 ms between them and a long slow-down, taken from the video frames.</p></li>
+    <li><h3>It decided</h3><p>The video ends with a red stamp the site does not have. Instead of inventing a drawing, it stamps the title of the last walk.</p></li>
+    <li><h3>It failed, and saw it</h3><p>When enlarged, the title ran over the one on the next card. It found this by looking at the frames, and fixed it.</p></li>
+    <li><h3>It left a note</h3><p>Not tested in Safari, Firefox or on a real phone.</p></li>
   </ul>
+</section>
+
+<section class="case" id="portada">
+  <div class="intro">
+    <h2>“It looks flat. Give it character”</h2>
+    <p>The first attempt with the skill was correct and dull. We fixed the skill, gave the same request to a new agent, and it delivered this.</p>
+  </div>
+  <div class="sheet night">
+    <figure class="own"><figcaption>What it was given</figcaption><div class="pane"><iframe loading="lazy" src="../observatorio/antes/" title="Original observatory page" tabindex="-1" scrolling="no" inert></iframe></div></figure>
+    <figure class="own"><figcaption>What it delivered, with no libraries</figcaption><div class="pane"><iframe loading="lazy" id="night" src="../observatorio/" title="Delivered page: night falls, the dome opens and Saturn stops being a dot" tabindex="-1" scrolling="no" inert></iframe></div></figure>
+    <p class="again"><button type="button" class="btn line" id="night-again">Replay the opening</button> <a href="../observatorio/">Open the full page</a></p>
+  </div>
 </section>
 
 <section class="install" id="instalar">
