@@ -254,7 +254,9 @@ El hueco común a todas: partir de una página ajena cualquiera, reproducir el s
 | <https://github.com/facebook/memlab> | 2026-12-24 | oficial | sí, en parte | README leído por encima |
 | <https://ffmpeg.org/ffmpeg.html> (y ffmpeg-filters.html, ffprobe.html) | 2026-12-24 | oficial | sí | Análisis de vídeo |
 | Búsquedas web: ajuste de cubic-bezier, reloj de Playwright y CSS, WebKit en Windows | 2026-12-24 | comunidad | no: solo vista en resultados o enlazada | Solo resultados |
-| Laboratorio propio: `.workspace/research/d-lab` | 2026-12-24 | propio | no aplica | Windows 11, RTX 3060, Chromium 161, Firefox 162 |
+| Laboratorio propio (no publicado) | 2026-12-24 | propio | no aplica | Windows 11, RTX 3060, Chromium 161, Firefox 162 |
+| Fuente con `preload` que anula la primera transición tras cargar | 2026-12-24 | propio | no aplica | Página mínima, 3 de 3 cargas en Chromium 161; 0 en Firefox 162 |
+| Disparador creado antes que un pin de 900 px: `start` 332 en vez de 1232 | 2026-12-25 | propio | no aplica | GSAP 3.15.1, `evals/fixtures/museo-spa`, ventana de 1280 × 800 |
 | Mediciones de las recetas de rendimiento, accesibilidad y microinteracciones | 2026-12-24 | propio | no aplica | Chromium 161 en headless; diálogo, panel, listas, avisos y cambio de preferencia, también en Firefox 162 |
 
 ### Plataforma de skills

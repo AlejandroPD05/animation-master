@@ -18,6 +18,8 @@ Funciona sin instalar nada más. Para aprovecharla entera:
 
 Se activa sola cuando pides algo relacionado con movimiento. También puedes invocarla con `/animation-master` seguido del encargo.
 
+Si tienes muchas skills instaladas, Claude Code recorta las descripciones y puede no activarla: llámala por su nombre o añade a tu `CLAUDE.md` una línea como «Para cualquier cosa que se mueva en una web, usa la skill animation-master».
+
 | Quieres | Escribe |
 |---|---|
 | Mejorar todas las animaciones de una web | `/animation-master Revisa todo el movimiento de esta web y mejóralo. Quita lo que sobre antes de añadir nada y enséñame el antes y el después.` |
